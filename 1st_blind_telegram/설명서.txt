@@ -1,0 +1,19 @@
+0. 환경설정의 차이때문에 chromedriver를 main.py파일 함께 두어야합니다.
+1. 폴더와 같은 곳에 secrets.json을 다음과 같이 수정한다.
+{
+    "TOKEN" : "토큰값",
+    "KEYWORD" : "키워드",
+    "CHAT_ID" : "id값"
+}
+
+2. 터미널에서 python main.py을 실행한다.
+
+
+코드 수정에 관하여
+크롤링 주기 시간
+crolling_time = 10
+ex) crolling_time = 10 -> 10초마다 새로운 글이 있는지 확인합니다.
+
+반복 주기
+again_count = 500
+ex) 500번 반복하고 drvier를 껏다 킵니다.
