@@ -49,10 +49,10 @@ try :
 
     # 입력 받은 아이디와 비밀번호를 입력 필드에 전송
     username.send_keys(input_username)
-    custom_sleep(1, 3)  # 잠시 대기
+    custom_sleep(1, 2)  # 잠시 대기
 
     password.send_keys(input_password)
-    custom_sleep(1, 3)  # 잠시 대기
+    custom_sleep(1, 2)  # 잠시 대기
 
     login_button = driver.find_element(By.XPATH, '//*[@id="basicform"]/button')
     login_button.click()
@@ -62,8 +62,9 @@ try :
     driver.get("http://dealer.okay-rent.co.kr/consult/open")
     WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, '//*[@id="dealer"]/div[3]/div')))
 except :
-    print("아이디와 비밀번호를 확인하고 다시 시도해 주세요.")
-    time.sleep(5)  # 5초 대기
+    
+    print("아이디와 비밀번호 오류 또는 인터넷 연결 오류입니다. 아무 키나 눌러주세요.")
+    input()  # 사용자가 아무 키나 누를 때까지 대기
     driver.quit()  # 드라이버를 종료합니다
     exit()  # 프로그램을 종료합니다
 
@@ -73,6 +74,8 @@ car_period_list = []
 car_user_name_list = []
 car_user_phone_list = []
 
+print("로그인 완료되었습니다.")
+os.system('cls')
 print("크롤링 시작합니다.")
 
 # 엑셀 파일 생성
@@ -89,125 +92,140 @@ for col in ['A', 'B', 'C', 'D', 'E']:
 now_page = 1
 max_page = 5
 now = datetime.now().strftime('%Y-%m-%d')
-while now_page <= max_page:
-    car_count = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[3]/div')
-    for i in range(1, len(car_count), 2):
-        name_number = 0
-        car_how_number = 0
-        car_period_number = 0
+try :
+    while now_page <= max_page:
+        print(f'{now_page}페이지 크롤링 중 입니다.')
+        car_count = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[3]/div')
+        car_name_list = []
+        car_how_list = []
+        car_period_list = []
+        car_user_name_list = []
+        car_user_phone_list = []
+        for i in range(1, len(car_count), 2):
+            name_number = 0
+            car_how_number = 0
+            car_period_number = 0
 
-        # 위부터 자세히보기 클릭해서 안으로 들어가기
-        detail_button_xpath = f'//*[@id="dealer"]/div[3]/div[{i}]/div[4]/a[1]' if len(driver.find_elements(By.XPATH, f'//*[@id="dealer"]/div[3]/div[{i}]/div')) == 4 else f'//*[@id="dealer"]/div[3]/div[{i}]/div[3]/a[1]'
-        WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, detail_button_xpath))).click()
-
-
-        # 차량이름 가져오기
-        car_name = driver.find_element(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[3]').text
-        car_name_list.append(car_name)
-
-
-        # 이용방법, 기간
-        get_car_info = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li/div[1]')
-        for j,temp in enumerate(get_car_info):
-            if temp.text == '이용방법':
-                car_how_number = j + 1
-            elif temp.text == '이용기간':
-                car_period_number = j + 1
-
-        # 이용방법
-        try :
-            car_how = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li[{car_how_number}]/div[2]').text
-            car_how_list.append(car_how)
-        except :
-            car_how_list.append('이용방법이 누락되어 있습니다.')
-        
-        #기간
-        try :
-            car_period = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li[{car_period_number}]/div[2]').text
-            car_period_list.append(car_period)
-        except :
-            car_period_list.append('기간이 누락되어 있습니다.')
+            # 위부터 자세히보기 클릭해서 안으로 들어가기
+            detail_button_xpath = f'//*[@id="dealer"]/div[3]/div[{i}]/div[4]/a[1]' if len(driver.find_elements(By.XPATH, f'//*[@id="dealer"]/div[3]/div[{i}]/div')) == 4 else f'//*[@id="dealer"]/div[3]/div[{i}]/div[3]/a[1]'
+            WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, detail_button_xpath))).click()
 
 
-        # 이름, 번호 가져오기
-        get_name_number = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li/div[1]')
-        for m,temp in enumerate(get_name_number):
-            if temp.text == '성함(연락처)':
-                name_number = m + 1
+            # 차량이름 가져오기
+            car_name = driver.find_element(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[3]').text
+            car_name_list.append(car_name)
+
+
+            # 이용방법, 기간
+            get_car_info = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li/div[1]')
+            for j,temp in enumerate(get_car_info):
+                if temp.text == '이용방법':
+                    car_how_number = j + 1
+                elif temp.text == '이용기간':
+                    car_period_number = j + 1
+
+            # 이용방법
+            try :
+                car_how = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li[{car_how_number}]/div[2]').text
+                car_how_list.append(car_how)
+            except :
+                car_how_list.append('이용방법이 누락되어 있습니다.')
+            
+            #기간
+            try :
+                car_period = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[1]/li[{car_period_number}]/div[2]').text
+                car_period_list.append(car_period)
+            except :
+                car_period_list.append('기간이 누락되어 있습니다.')
+
+
+            # 이름, 번호 가져오기
+            get_name_number = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li/div[1]')
+            for m,temp in enumerate(get_name_number):
+                if temp.text == '성함(연락처)':
+                    name_number = m + 1
+                    break
+
+            if name_number == 0:
+                car_user_name_and_phone = driver.find_element(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li/div[2]').text
+            else :
+                car_user_name_and_phone = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li[{name_number}]/div[2]').text
+            
+            #이름 번호 분리
+            if len(car_user_name_and_phone.split(' ')) > 2:
+                user_name, user_phone = car_user_name_and_phone.split(' ')[:-1], car_user_name_and_phone.split(' ')[-1]
+                user_name = ' '.join(user_name)
+            else :
+                user_name, user_phone = car_user_name_and_phone.split(' ')
+            
+            #user_phone에 "(" ")"제거
+            user_phone = user_phone.replace('(', '').replace(')', '')
+            
+
+            car_user_name_list.append(user_name)
+            car_user_phone_list.append(user_phone)
+            
+            # 뒤로
+            driver.back()
+            custom_sleep(1,2)
+
+
+        print(f'{now_page}페이지 크롤링 완료')
+        print(f'{now_page}페이지 저장중 입니다.')
+
+        # 데이터 저장
+        for i in range(len(car_name_list)):
+            ws.append([
+                car_name_list[i], 
+                car_how_list[i], 
+                car_period_list[i], 
+                car_user_name_list[i], 
+                car_user_phone_list[i]
+            ])
+
+        # 파일 저장
+        filename = f'{now}차량정보.xlsx'
+        wb.save(filename)
+        print(f'{now_page}페이지 저장완료 되었습니다.')
+        # 콘솔 초기화
+        os.system('cls')
+
+
+        # 다음 페이지로 넘어가기
+        pages = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[4]/div/ol/li')
+        if now_page >= int(pages[-1].text):
+            break
+        if now_page == max_page:
+            break
+        for p in pages:
+            if int(p.text) > now_page:
+                p.click()
+                now_page += 1
+                WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, '//*[@id="dealer"]/div[3]/div')))
                 break
 
-        if name_number == 0:
-            car_user_name_and_phone = driver.find_element(By.XPATH, '//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li/div[2]').text
-        else :
-            car_user_name_and_phone = driver.find_element(By.XPATH, f'//*[@id="dealer"]/div[1]/div/div[5]/ul[2]/li[{name_number}]/div[2]').text
-        
-        #이름 번호 분리
-        if len(car_user_name_and_phone.split(' ')) > 2:
-            user_name, user_phone = car_user_name_and_phone.split(' ')[:-1], car_user_name_and_phone.split(' ')[-1]
-            user_name = ' '.join(user_name)
-        else :
-            user_name, user_phone = car_user_name_and_phone.split(' ')
-        
-        #user_phone에 "(" ")"제거
-        user_phone = user_phone.replace('(', '').replace(')', '')
-        
+    print("크롤링 완료되었습니다.")
 
-        car_user_name_list.append(user_name)
-        car_user_phone_list.append(user_phone)
-        
-        # 뒤로
-        driver.back()
-        custom_sleep(1,3)
+    # 드라이버 종료
+    driver.quit()
+    end_time = time.time()
 
+    # 경과 시간 계산 (초 단위)
+    elapsed_seconds = end_time - start_time
 
-    print(f'{now_page}페이지 크롤링 완료')
-    print(f'{now_page}페이지 저장중')
+    # 시간, 분, 초로 변환
+    hours = int(elapsed_seconds // 3600)
+    minutes = int((elapsed_seconds % 3600) // 60)
+    seconds = int(elapsed_seconds % 60)
 
-    # 데이터 저장
-    for i in range(len(car_name_list)):
-        ws.append([
-            car_name_list[i], 
-            car_how_list[i], 
-            car_period_list[i], 
-            car_user_name_list[i], 
-            car_user_phone_list[i]
-        ])
+    # 포맷에 맞게 출력
+    formatted_time = f"{hours}시간 {minutes}분 {seconds}초 걸렸습니다."
+    print(formatted_time)
+except Exception as e:
+    print(f"{now_page}페이지에서 {e} 오류로 멈췄습니다. 아무 키나 눌러주세요.")
+    input()  # 사용자가 아무 키나 누를 때까지 대기
+    driver.quit()
+    exit()
 
-    # 데이터 저장
-    filename = f'{now}차량정보.xlsx'
-    wb.save(filename)
-    print(f'{now_page}페이지저장완료')
-
-
-    # 다음 페이지로 넘어가기
-    pages = driver.find_elements(By.XPATH, '//*[@id="dealer"]/div[4]/div/ol/li')
-    if now_page >= int(pages[-1].text):
-        break
-    if now_page == max_page:
-        break
-    for p in pages:
-        if int(p.text) > now_page:
-            p.click()
-            now_page += 1
-            WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, '//*[@id="dealer"]/div[3]/div')))
-            break
-
-print("크롤링 완료되었습니다.")
-car_all = [car_name_list, car_how_list, car_period_list, car_user_name_list, car_user_phone_list]
-
-
-# 드라이버 종료
-driver.quit()
-end_time = time.time()
-
-# 경과 시간 계산 (초 단위)
-elapsed_seconds = end_time - start_time
-
-# 시간, 분, 초로 변환
-hours = int(elapsed_seconds // 3600)
-minutes = int((elapsed_seconds % 3600) // 60)
-seconds = int(elapsed_seconds % 60)
-
-# 포맷에 맞게 출력
-formatted_time = f"{hours}시간 {minutes}분 {seconds}초 걸렸습니다."
-print(formatted_time)
+print(f"{now_page}페이지까지 크롤링했습니다. 아무 키나 눌러주세요.")
+input()  # 사용자가 아무 키나 누를 때까지 대기
