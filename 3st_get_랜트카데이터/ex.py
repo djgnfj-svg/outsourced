@@ -1,3 +1,4 @@
+import json
 import random
 import time
 import os
@@ -7,11 +8,15 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import UnexpectedAlertPresentException
 
 
 from openpyxl import Workbook
 from datetime import datetime
+
+def get_secrets(name):
+    with open('user.json', 'r', encoding='utf-8') as f:
+        token = json.load(f)[name]
+    return token
 
 # 시작 시간
 print("프로그램을 시작합니다.")
@@ -40,8 +45,8 @@ def custom_sleep(min=3, max=5):
 
 try : 
     # 아이디와 비밀번호 입력 받기
-    input_username = input("아이디를 입력하세요: ")
-    input_password = input("비밀번호를 입력하세요: ")
+    input_username = get_secrets('ID')
+    input_password = get_secrets('PW')
 
     # 아이디와 비밀번호 입력 필드 찾기
     username = driver.find_element(By.XPATH, '//*[@id="basicform"]/input[1]')
@@ -90,7 +95,7 @@ for col in ['A', 'B', 'C', 'D', 'E']:
     ws.column_dimensions[col].width = 30
 
 now_page = 1
-max_page = 5
+max_page = 100
 now = datetime.now().strftime('%Y-%m-%d')
 try :
     while now_page <= max_page:
@@ -167,7 +172,7 @@ try :
             
             # 뒤로
             driver.back()
-            custom_sleep(1,2)
+            custom_sleep(2,3)
 
 
         print(f'{now_page}페이지 크롤링 완료')

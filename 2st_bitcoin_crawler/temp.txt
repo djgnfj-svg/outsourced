@@ -1,0 +1,63 @@
+    # 3. 바이겟 크롤링
+    driver.get(bitget_url)
+    wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="tab-order"]')))
+
+    orders_btn = driver.find_element(By.XPATH, '//*[@id="tab-order"]')
+    orders_btn.click()
+    time.sleep(2)
+
+    copy_trand_btn = driver.find_element(By.XPATH, '//*[@id="pane-order"]/div/div[1]/div/div/div/div[1]/a[2]/button')
+    copy_trand_btn.click()
+
+    bitget_data = []
+
+    # 해당 요소까지 스크롤
+    scroll_to_element = driver.find_element(By.XPATH, '//*[@id="pane-order"]/div/div[1]/div/div/div/div[1]/a[1]/button')
+    driver.execute_script("arguments[0].scrollIntoView();", scroll_to_element)
+    time.sleep(2)
+
+    while True:
+        bitget_name = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/span')
+        bitget_side = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[1]')
+        bitget_position = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[2]')
+        bitget_entry_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[1]')
+        bitget_date = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[2]')
+        bitget_market_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[2]/div[1]')
+        bitget_roi = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[3]')
+        bitget_order_number = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[4]/span')
+
+        count = bitget_name
+        for i in range(0, len(count)):
+            try:
+                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_date[i].text, bitget_market_price[i].text, bitget_roi[i].text, bitget_order_number[i].text]
+            except StaleElementReferenceException:
+                bitget_name = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/span')
+                bitget_side = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[1]')
+                bitget_position = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[2]')
+                bitget_entry_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[1]')
+                bitget_date = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[2]')
+                bitget_market_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[2]/div[1]')
+                bitget_roi = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[3]')
+                bitget_order_number = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[4]/span')
+                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_date[i].text, bitget_market_price[i].text, bitget_roi[i].text, bitget_order_number[i].text]
+            bitget_data.append(data)
+
+        try:
+            next_btn = driver.find_element(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/div[2]/button[2]')
+        except:
+            break
+
+        if next_btn.is_enabled():
+            next_btn.click()
+        else:
+            break
+
+    if len(bitget_data) != 0:
+        bitget_data_df = pd.DataFrame(bitget_data, columns=['symbol', 'side', 'position', 'entry_price', 'bitget_date', 'market_price', 'Roi', 'bitget_order_number'])
+        print("===========[바이겟] 데이터 입니다.===========")
+        print(bitget_data_df.head())
+    else:
+        print("[바이겟] 데이터가 없는 유저입니다.")
+
+    driver.close()
+    driver.quit()

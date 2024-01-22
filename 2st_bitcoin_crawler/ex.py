@@ -19,7 +19,7 @@ bybit_url = 'https://www.bybit.com/copyTrade/trade-center/detail?leaderMark=TmVg
 binance_url = 'https://www.binance.com/en/copy-trading/lead-details/3674713871828527105?timeRange=90D'
 
 # #0-3 바이겟 URL
-bitget_url = 'https://www.bitget.com/en-GB/copytrading/trader/bcb44f7e8db43a53a59d/futures'
+bitget_url = 'https://www.bitget.com/en-GB/copytrading/trader/b1b14c7686b53a53a090/futures'
 
 test_count = 0
 while True:
@@ -156,21 +156,25 @@ while True:
         bitget_side = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[1]')
         bitget_position = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[2]')
         bitget_entry_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[1]')
+        bitget_date = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[2]')
         bitget_market_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[2]/div[1]')
         bitget_roi = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[3]')
+        bitget_order_number = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[4]/span')
 
         count = bitget_name
         for i in range(0, len(count)):
             try:
-                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_market_price[i].text, bitget_roi[i+1].text]
+                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_date[i].text, bitget_market_price[i].text, bitget_roi[i].text, bitget_order_number[i].text]
             except StaleElementReferenceException:
                 bitget_name = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/span')
                 bitget_side = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[1]')
                 bitget_position = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/div/div/div[2]/div/span[1]/span[2]')
                 bitget_entry_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[1]')
+                bitget_date = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[1]/span[2]')
                 bitget_market_price = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[2]/div[1]')
                 bitget_roi = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[3]')
-                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_market_price[i].text, bitget_roi[i].text]
+                bitget_order_number = driver.find_elements(By.XPATH, '//*[@id="pane-order"]/div/div[2]/div/div/div/ul/li/div/span[4]/span')
+                data = [bitget_name[i].text, bitget_side[i].text, bitget_position[i].text,bitget_entry_price[i].text, bitget_date[i].text, bitget_market_price[i].text, bitget_roi[i].text, bitget_order_number[i].text]
             bitget_data.append(data)
 
         try:
@@ -184,7 +188,7 @@ while True:
             break
 
     if len(bitget_data) != 0:
-        bitget_data_df = pd.DataFrame(bitget_data, columns=['symbol', 'side', 'position', 'entry_price', 'market_price', 'Roi'])
+        bitget_data_df = pd.DataFrame(bitget_data, columns=['symbol', 'side', 'position', 'entry_price', 'bitget_date', 'market_price', 'Roi', 'bitget_order_number'])
         print("===========[바이겟] 데이터 입니다.===========")
         print(bitget_data_df.head())
     else:
