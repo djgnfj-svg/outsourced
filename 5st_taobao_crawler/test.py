@@ -14,7 +14,6 @@ from ui import Ui_MainWindow
 # 워커 스레드에서 UI 업데이트를 위한 시그널 클래스
 class WorkerSignals(QObject):
     finished = Signal(list)  # 검색이 완료되면 리스트를 전달하는 시그널
-    update_signal = Signal(list)
 
 # 검색 작업을 위한 QRunnable 서브클래스
 class SearchTask(QRunnable):
@@ -59,8 +58,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.movie = QMovie("loading.gif")
         self.movie.setScaledSize(self.loding_label.size())  # GIF 크기 조정
         self.loding_label.setMovie(self.movie)
-        self.movie.start()
-
         
         self._set_default_data()
 
@@ -132,11 +129,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         print("업데이트 UI 끝" )
         return []
 
+    def stop_search(self):
+        if self.search_task:
+            self.search_task.stop()  # SearchTask 중지
+
     def start_search(self):
         print("start_search 시작")
-        self.loding_label.show()
-        self.search_stop_btn.setEnabled(True)
-        self.search_btn.setEnabled(False)
+        # self.loding_label.show()
+        # self.search_stop_btn.setEnabled(True)
+        # self.search_btn.setEnabled(False)
         self.search_btn.setText("검색중")
 
         self.search_task = SearchTask(self)
@@ -145,13 +146,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         print("start_search 끝")
 
-    def stop_search(self):
-        print("stop_search")
-        if self.search_task:
-            self.search_task.stop()  # SearchTask 중지
-        self.loding_label.hide()
-        self.search_stop_btn.setEnabled(False)
-        print("stop_search 끝")
 
     def perform_search(self):
         print("perform_search 시작")

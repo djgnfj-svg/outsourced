@@ -32,6 +32,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super(MainWindow, self).__init__(*args, **kwargs)
         self.setupUi(self)
         self.init_ui()
+        self.is_finished = False
         self.thread_pool = QThreadPool()
 
     def init_ui(self):
@@ -43,12 +44,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.search_stop_btn.setEnabled(False)
         self.pretableView.setEnabled(False)
         
+        # GIF 애니메이션 로드
+        self.movie = QMovie("loading.gif")
+        self.movie.setScaledSize(self.loding_label.size())  # GIF 크기 조정
+        self.loding_label.setMovie(self.movie)
         self.loding_label.setScaledContents(True)  # 라벨에 맞게 내용 크기 조정
         self.loding_label.hide()
+                
+        self._set_default_data()
 
-        self._set_deflut_data()
-
-    def _set_deflut_data(self):
+    def _set_default_data(self):
         # 날짜 초기화
         current_year = QDate.currentDate().year()
         self.startdate.setDate(QDate(current_year, 1, 1))
@@ -89,22 +94,36 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     
 
     def update_ui(self, result):
-        # is_finished랑 stop
-        self.pretableView.setEnabled(True)
-        self.excel_save_btn.setEnabled(True)
-        self.pretableView.clearContents()
+        # is_finished랑 self.serach_task.is_stopped로 구분해서 UI업데이트 할것
+        print("업데이트 UI 시작" )
+        self.search_btn.setText("검색")
+        if self.search_task.is_stopped and self.is_finished:
+            pass
+        elif self.search_task.is_stopped and not self.is_finished:
+            #검색중지
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(False)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
+            pass
+        elif not self.search_task.is_stopped and self.is_finished:
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(True)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
+        else:
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(False)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
 
-        self.movie = QMovie("loading.gif")
-        self.loding_label.setMovie(self.movie)
-        self.movie.start()
+
+        print("업데이트 UI 끝" )
+        return []
 
     def stop_search(self):
-        print("stop_search")
         if self.search_task:
             self.search_task.stop()  # SearchTask 중지
-        self.loding_label.hide()
-        self.search_stop_btn.setEnabled(False)
-        print("stop_search 끝")
 
     def start_search(self):
         self.loding_label.show()
@@ -115,9 +134,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.search_task = SearchTask(self)
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)
-
-        self.search_btn.setText("검색")
-        self.search_btn.setEnabled(True)
 
     def perform_search(self):
         # 검색버튼 누르면 테이블 초기화
@@ -139,8 +155,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         after_sale_service = after_sale_service_sellect(self.after_sale_service_comboBox.currentText())
 
 
+        # 여기서 만약 로그인이 되어있다면 바로검색
         driver = driver_init()
         driver = driver_login()
+        # 여기서 중단플래그 확인
         driver = search_taobao(driver, product_name, seller_name, start_date, end_date,
                       order_type, trans_status, review_status, after_sale_service)
         self.result = get_buylist(driver)
