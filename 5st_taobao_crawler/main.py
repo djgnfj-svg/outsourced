@@ -33,6 +33,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.setupUi(self)
         self.init_ui()
         self.is_finished = False
+        self.is_started = False
         self.thread_pool = QThreadPool()
 
     def init_ui(self):
@@ -156,12 +157,28 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
         # 여기서 만약 로그인이 되어있다면 바로검색
-        driver = driver_init()
-        driver = driver_login()
-        # 여기서 중단플래그 확인
+        
+        if not self.is_started:
+            driver = driver_init()
+            driver = driver_login()
+            self.is_started = True
+        else :
+            driver.refresh()
+            
         driver = search_taobao(driver, product_name, seller_name, start_date, end_date,
-                      order_type, trans_status, review_status, after_sale_service)
-        self.result = get_buylist(driver)
+                    order_type, trans_status, review_status, after_sale_service)
+        
+        # TODO : 분해해서 쓰레드 로직을 만들어야함
+        while True:
+            if self.search_task.is_stopped:
+            
+                self.is_finished = False
+                self.search_task.is_stopped = False
+                return []
+            self.result, is_end = get_buylist(driver)
+            if is_end:
+                break
+
 
         for i in range(5):
             for j in range(5):

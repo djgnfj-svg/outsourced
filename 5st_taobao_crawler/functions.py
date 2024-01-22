@@ -72,13 +72,16 @@ def driver_login(driver):
     if is_robot != None:
         pass
 
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[1]/button[2]').click()
     custom_sleep()
     return driver
 
+
+
 def search_taobao(driver, product_name, seller_name, start_date, end_date,
                       order_type, trans_status, review_status, after_sale_service):
-    
+
+    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[1]/button[2]').click()
+    custom_sleep(3,5)    
     #상품명 입력
     if product_name != "":
         pass
@@ -203,31 +206,29 @@ def excel_save(result):
 #get_산거리스
 def get_buylist(driver):
     result = []
-    while True:
-        try :
-            elements = driver.find_elements(By.XPATH, '//*[@id="tp-bought-root"]/div/div/table')
-            for element in elements:
-                # 구매갯수
-                buy_count = element.find_elements(By.XPATH, 'tbody[2]/tr')
-                order_number = element.find_element(By.XPATH, 'tbody[1]/tr/td[1]/span/span[3]').text
-                for thing in buy_count:
-                    title = thing.find_element(By.XPATH, f'td[1]/div/div[2]/p[1]/a[1]/span[2]').text
-                    item_link = thing.find_element(By.XPATH, f'td[1]/div/div[2]/p[1]/a[1]').get_attribute('href')
-                    try :
-                        cost = thing.find_element(By.XPATH, f'td[2]/div/p[2]/span[2]').text
-                    except:
-                        cost = thing.find_element(By.XPATH, f'td[2]/div/p/span[2]').text
+    try :
+        elements = driver.find_elements(By.XPATH, '//*[@id="tp-bought-root"]/div/div/table')
+        for element in elements:
+            # 구매갯수
+            buy_count = element.find_elements(By.XPATH, 'tbody[2]/tr')
+            order_number = element.find_element(By.XPATH, 'tbody[1]/tr/td[1]/span/span[3]').text
+            for thing in buy_count:
+                title = thing.find_element(By.XPATH, f'td[1]/div/div[2]/p[1]/a[1]/span[2]').text
+                item_link = thing.find_element(By.XPATH, f'td[1]/div/div[2]/p[1]/a[1]').get_attribute('href')
+                try :
+                    cost = thing.find_element(By.XPATH, f'td[2]/div/p[2]/span[2]').text
+                except:
+                    cost = thing.find_element(By.XPATH, f'td[2]/div/p/span[2]').text
 
-                    img_link = thing.find_element(By.XPATH, f'td[1]/div/div[1]/a/img').get_attribute('src')
-                    result.append([order_number, title, item_link, cost, img_link])
-                    time.sleep(1)
-        except :
-            break
-        try:
-            next_page = driver.find_element(By.CLASS_NAME, 'pagination-disabled.pagination-next')
-            break
-        except NoSuchElementException:
-            next_page = driver.find_element(By.CLASS_NAME, 'pagination-next')
-            next_page.click()
-        time.sleep(5)
+                img_link = thing.find_element(By.XPATH, f'td[1]/div/div[1]/a/img').get_attribute('src')
+                result.append([order_number, title, item_link, cost, img_link])
+                time.sleep(1)
+    except :
+        return
+    try:
+        next_page = driver.find_element(By.CLASS_NAME, 'pagination-disabled.pagination-next')
+    except NoSuchElementException:
+        next_page = driver.find_element(By.CLASS_NAME, 'pagination-next')
+        next_page.click()
+    time.sleep(5)
     return result

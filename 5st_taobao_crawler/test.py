@@ -134,17 +134,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.search_task.stop()  # SearchTask 중지
 
     def start_search(self):
-        print("start_search 시작")
-        # self.loding_label.show()
-        # self.search_stop_btn.setEnabled(True)
-        # self.search_btn.setEnabled(False)
+        self.loding_label.show()
+        self.search_stop_btn.setEnabled(True)
+        self.search_btn.setEnabled(False)
         self.search_btn.setText("검색중")
 
         self.search_task = SearchTask(self)
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)
 
-        print("start_search 끝")
 
 
     def perform_search(self):
