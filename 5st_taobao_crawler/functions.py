@@ -1,11 +1,13 @@
 import json
 import random
 import time
-from PySide6.QtWidgets import QApplication, QMainWindow
-from ui import Ui_MainWindow
-from PySide6.QtCore import QDate
 import pandas as pd
+
+from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtCore import QDate
 from openpyxl import load_workbook
+
+from ui import Ui_MainWindow
 
 # Selenium
 from selenium import webdriver

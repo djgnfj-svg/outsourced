@@ -40,6 +40,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super(MainWindow, self).__init__(*args, **kwargs)
         self.setupUi(self)
         self.init_ui()
+        self.is_finished = False
         self.thread_pool = QThreadPool()
         
     def init_ui(self):
@@ -104,14 +105,32 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     
 
     def update_ui(self, result):
+        # is_finished랑 self.serach_task.is_stopped로 구분해서 UI업데이트 할것
         print("업데이트 UI 시작" )
-        self.pretableView.setEnabled(True)
-        self.excel_save_btn.setEnabled(True)
-        self.pretableView.clearContents()
-        print(result)
-        test = ["asdf", "zxcv", "qwer"]
+        self.search_btn.setText("검색")
+        if self.search_task.is_stopped and self.is_finished:
+            pass
+        elif self.search_task.is_stopped and not self.is_finished:
+            #검색중지
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(False)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
+            pass
+        elif not self.search_task.is_stopped and self.is_finished:
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(True)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
+        else:
+            self.search_btn.setEnabled(True)
+            self.excel_save_btn.setEnabled(False)
+            self.search_stop_btn.setEnabled(False)
+            self.loding_label.hide()
+
+
         print("업데이트 UI 끝" )
-        return test
+        return []
 
     def start_search(self):
         print("start_search 시작")
@@ -124,8 +143,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)
 
-        self.search_btn.setText("검색")
-        self.search_btn.setEnabled(True)
         print("start_search 끝")
 
     def stop_search(self):
@@ -145,12 +162,20 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 break  # 중단 플래그가 설정되면 루프를 탈출하여 검색 중단
             time.sleep(1)  # 대신 실제 검색 로직을 여기에 구현
             results.append("결과")  # 실제 로직에 따라 결과를 추가
-
+            print("검색 결과 추가됨")
         print("perform_search 끝")
+
+        if self.search_task.is_stopped:
+            return []
+        self.is_finished = True
         return results
 
     def save(self):
-        self.loding_label.show()
+        print("save 시작")
+        self.search_btn.setEnabled(False)
+        self.excel_save_btn.setEnabled(False)
+        self.search_stop_btn.setEnabled(False)
+        self.loding_label.hide()
 
 
 if __name__ == "__main__":

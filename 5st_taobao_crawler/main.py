@@ -89,6 +89,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     
 
     def update_ui(self, result):
+        # is_finished랑 stop
         self.pretableView.setEnabled(True)
         self.excel_save_btn.setEnabled(True)
         self.pretableView.clearContents()
@@ -96,6 +97,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.movie = QMovie("loading.gif")
         self.loding_label.setMovie(self.movie)
         self.movie.start()
+
+    def stop_search(self):
+        print("stop_search")
+        if self.search_task:
+            self.search_task.stop()  # SearchTask 중지
+        self.loding_label.hide()
+        self.search_stop_btn.setEnabled(False)
+        print("stop_search 끝")
 
     def start_search(self):
         self.loding_label.show()
