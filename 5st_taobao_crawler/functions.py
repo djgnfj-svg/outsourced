@@ -231,4 +231,5 @@ def get_buylist(driver):
         next_page = driver.find_element(By.CLASS_NAME, 'pagination-next')
         next_page.click()
     time.sleep(5)
-    return result
+    is_end = True
+    return result,is_end
