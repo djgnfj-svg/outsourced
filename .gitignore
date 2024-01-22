@@ -1,2 +1,6 @@
 */venv
 venv/
+
+*/chromedriver.exe
+__pycache__/
+*/__pycache__/
