@@ -355,9 +355,9 @@
    <widget class="QLabel" name="show_log_labal">
     <property name="geometry">
      <rect>
-      <x>170</x>
+      <x>30</x>
       <y>270</y>
-      <width>511</width>
+      <width>731</width>
       <height>51</height>
      </rect>
     </property>

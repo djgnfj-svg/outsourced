@@ -156,7 +156,7 @@ class Ui_MainWindow(object):
         self.loding_label.setAlignment(Qt.AlignBottom|Qt.AlignLeading|Qt.AlignLeft)
         self.show_log_labal = QLabel(self.centralwidget)
         self.show_log_labal.setObjectName(u"show_log_labal")
-        self.show_log_labal.setGeometry(QRect(170, 270, 511, 51))
+        self.show_log_labal.setGeometry(QRect(30, 270, 731, 51))
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")

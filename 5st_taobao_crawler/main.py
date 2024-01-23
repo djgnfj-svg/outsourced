@@ -1,12 +1,12 @@
-import time
+import debugpy
 
 from datetime import datetime, timedelta
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
 from PySide6.QtWidgets import QTableWidgetItem
 from PySide6.QtWidgets import QApplication, QMainWindow
 from PySide6.QtGui import QMovie
-
-from functions import after_sale_service_sellect, driver_init, driver_login, excel_save, get_buylist, order_type_sellect, review_status_sellect, search_taobao, trans_status_sellect
+from selenium.common.exceptions import SessionNotCreatedException
+from functions import after_sale_service_sellect, driver_init, driver_login, excel_save, get_buylist, get_buylist_next_page, order_type_sellect, review_status_sellect, search_taobao, trans_status_sellect
 from ui import Ui_MainWindow
 
 class WorkerSignals(QObject):
@@ -21,6 +21,7 @@ class SearchTask(QRunnable):
         self.is_stopped = False
 
     def run(self):
+        debugpy.debug_this_thread()
         result = self.main_window.perform_search()
         self.signals.finished.emit(result)
 
@@ -35,6 +36,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.is_finished = False
         self.is_started = False
         self.thread_pool = QThreadPool()
+        self.driver = None
 
     def init_ui(self):
         self.search_btn.clicked.connect(self.start_search)
@@ -48,6 +50,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # GIF 애니메이션 로드
         self.movie = QMovie("loading.gif")
         self.movie.setScaledSize(self.loding_label.size())  # GIF 크기 조정
+        self.movie.start()
         self.loding_label.setMovie(self.movie)
         self.loding_label.setScaledContents(True)  # 라벨에 맞게 내용 크기 조정
         self.loding_label.hide()
@@ -101,7 +104,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if self.search_task.is_stopped and self.is_finished:
             pass
         elif self.search_task.is_stopped and not self.is_finished:
-            #검색중지
             self.search_btn.setEnabled(True)
             self.excel_save_btn.setEnabled(False)
             self.search_stop_btn.setEnabled(False)
@@ -157,32 +159,57 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
         # 여기서 만약 로그인이 되어있다면 바로검색
-        
+        if self.driver == None:
+            try:
+                self.driver = driver_init()
+            except SessionNotCreatedException:
+                self.show_log_labal.setStyleSheet("font-size: 20px; color: red")
+                self.show_log_labal.setText("크롬이 정상적으로 시작되지 않았습니다. \n크롬을 종료하시고 프로그램을 다시 실행시켜 주세요.")
+                self.excel_save_btn.setEnabled(False)
+                self.search_btn.setEnabled(False)
+                self.search_stop_btn.setEnabled(False)
+                return []
         if not self.is_started:
-            driver = driver_init()
-            driver = driver_login()
+            self.driver, is_robot = driver_login(self.driver)
+            if is_robot:
+                self.excel_save_btn.setEnabled(False)
+                self.search_btn.setEnabled(False)
+                self.search_stop_btn.setEnabled(False)
+                # 글자크기 키우기
+                self.show_log_labal.setStyleSheet("font-size: 20px; color: red")
+                self.show_log_labal.setText("로봇 인증이 실행되었습니다. 프로그램을 종료하시고, \n기존 크롬으로 로그인 이후 다시 실행해주세요.")
+                return []
             self.is_started = True
         else :
-            driver.refresh()
+            self.driver.refresh()
             
-        driver = search_taobao(driver, product_name, seller_name, start_date, end_date,
+        self.driver = search_taobao(self.driver, product_name, seller_name, start_date, end_date,
                     order_type, trans_status, review_status, after_sale_service)
         
         # TODO : 분해해서 쓰레드 로직을 만들어야함
         while True:
             if self.search_task.is_stopped:
-            
                 self.is_finished = False
                 self.search_task.is_stopped = False
                 return []
-            self.result, is_end = get_buylist(driver)
+            # 쌓이도록 만들어야함
+            new_buylist = get_buylist(self.driver)
+            self.result.extend(new_buylist)  # 'new_buylist'를 'result'에 추가
+            
+            # 테이블에 결과 출력
+            self.pretableView.setRowCount(len(self.result))
+            for i, row in enumerate(self.result):
+                for j, item in enumerate(row):
+                    if j < 5:  # 각 행은 5개의 열을 가지고 있다고 가정
+                        self.pretableView.setItem(i, j, QTableWidgetItem(str(item)))
+
+            is_end = get_buylist_next_page(self.driver)
             if is_end:
+                print("다음페이지가 없습니다.")
                 break
 
 
-        for i in range(5):
-            for j in range(5):
-                self.pretableView.setItem(i, j, QTableWidgetItem(self.result[i][j]))
+        self.is_finished = True
         return []
 
     def save(self):
