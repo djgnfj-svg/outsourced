@@ -1,3 +1,5 @@
+import time
+import debugpy
 from datetime import datetime, timedelta
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
 from PySide6.QtWidgets import QTableWidgetItem
@@ -157,7 +159,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             current_time = f"{current_datetime.hour}:{current_datetime.minute}:{current_datetime.second}"
             end_date = self.enddate.text() + " " + current_time
         else:
-            end_date = self.enddate.text() + " 9:59:59"
+            end_date = self.enddate.text() + " 9:59:00"
 
         product_name = self.name_input.text() if self.name_input.text() else ""
         seller_name = self.seller_input.text() if self.seller_input.text() else ""
@@ -166,35 +168,40 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         review_status = review_status_sellect(self.review_status_comboBox.currentText())
         after_sale_service = after_sale_service_sellect(self.after_sale_service_comboBox.currentText())
 
-
-        # 여기서 만약 로그인이 되어있다면 바로검색
+        # 크롬 드라이버 초기화
         if self.driver == None:
             try:
                 self.driver = driver_init()
             except SessionNotCreatedException:
-                self.show_log_labal.setStyleSheet("font-size: 20px; color: red")
+                self.show_log_labal.setStyleSheet("font-size: 20px; color: red;")
                 self.show_log_labal.setText("크롬이 정상적으로 시작되지 않았습니다. \n크롬을 종료하시고 프로그램을 다시 실행시켜 주세요.")
                 self.excel_save_btn.setEnabled(False)
                 self.search_btn.setEnabled(False)
                 self.search_stop_btn.setEnabled(False)
                 return []
+            
+        # 로그인 여부
         if not self.is_started:
             self.driver, is_robot = driver_login(self.driver)
+            time.sleep(3)
             if is_robot:
+                self.is_stopped = True
                 self.excel_save_btn.setEnabled(False)
                 self.search_btn.setEnabled(False)
                 self.search_stop_btn.setEnabled(False)
                 # 글자크기 키우기
-                self.show_log_labal.setStyleSheet("font-size: 20px; color: red")
+                self.show_log_labal.setStyleSheet("font-size: 20px; color: red;")
                 self.show_log_labal.setText("로봇 인증이 실행되었습니다. 프로그램을 종료하시고, \n기존 크롬으로 로그인 이후 다시 실행해주세요.")
                 return []
             self.is_started = True
         else :
             self.driver.refresh()
             
-        self.show_log_labal.clear()
-        self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+        # self.show_log_labal.clear()
+        self.show_log_labal.setStyleSheet("font-size: 20px; color: blue;")
         self.show_log_labal.setText("검색을 시작합니다. 검색량에 따라 다소 시간이 걸립니다.")
+        
+        self.driver.implicitly_wait(10)
         self.driver = search_taobao(self.driver, product_name, seller_name, start_date, end_date,
                     order_type, trans_status, review_status, after_sale_service)
         
@@ -212,8 +219,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.result.extend(new_buylist)  # 'new_buylist'를 'result'에 추가
             
             self.show_log_labal.clear()
-            # TODO : max페이지 가져온다음에 몇페이지 단위인지 알려주자 (물어본다음 바꾸자 ㅇㅇ)
-            self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+            self.show_log_labal.setStyleSheet("font-size: 20px; color: blue;")
             self.show_log_labal.setText(f"현재까지 {len(self.result)}개의 주문을 검색하였습니다.")
 
             # # 테이블에 결과 출력
@@ -230,12 +236,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
         self.is_finished = True
+        self.show_log_labal.clear()
+        self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+        self.show_log_labal.setText(f"총 {len(self.result)}개의 주문 검색이 완료 되었습니다.")
+        self.pretableView.setEnabled(True)
+        self.search_btn.setEnabled(False)
         return []
 
     def save(self):
         self.show_log_labal.clear()
         self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
-        self.show_log_labal.setText(f"엑셀파일로 저장중입니다. 페이지에 따라 시간이 걸릴 수 있습니다.")
+        self.show_log_labal.setText(f"엑셀파일로 저장중입니다. 검색량에 따라 다소 시간이 걸릴 수 있습니다.")
         self.search_btn.setEnabled(False)
         self.excel_save_btn.setEnabled(False)
         self.search_stop_btn.setEnabled(False)

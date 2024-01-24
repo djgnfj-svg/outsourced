@@ -68,12 +68,14 @@ def driver_login(driver):
 def search_taobao(driver, product_name, seller_name, start_date, end_date,
                       order_type, trans_status, review_status, after_sale_service):
 
+    custom_sleep(3,5)    
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[1]/button[2]').click()
     custom_sleep(3,5)    
-    #상품명 입력
+    #TODO : 상품명 입력
     if product_name != "":
-        pass
+        driver.find_element(By.CLASS_NAME, 'search-mod__order-search-input___29Ui1').send_keys(product_name)
     if seller_name != "":
+        driver.find_element(By.CLASS_NAME, 'field-input-mod__input___Iwb6D search-mod__select-input___35Np6').send_keys(seller_name)
         pass
 
     #날짜 입력 (나이스 입력된다.)
@@ -101,6 +103,7 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
     driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[9]/div/div/div/ul/li[{review_status}]').click()
     custom_sleep()
 
+
     #후속서비스 선택
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[3]/label/span[2]/span/span[1]').click()
     custom_sleep()
@@ -110,8 +113,7 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
     # 끝날짜
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[2]').click()
     custom_sleep()
-    driver.find_element(By.XPATH, '//*[@id="list-bought-items"]/div[11]/div/div/div/div[1]/input').send_keys(end_date)
-    custom_sleep()
+    driver.find_element(By.CLASS_NAME, 'rc-calendar-input').send_keys(end_date)
 
     #검색버튼 클릭
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[3]/button').click()
@@ -182,12 +184,10 @@ def excel_save(results, log):
         try:
             response = requests.get(url, headers=headers, timeout=5)
         except requests.Timeout:
-            print(f"Timeout occurred while downloading {url}")
             return None
         except requests.exceptions.InvalidURL:
             return None
-        custom_sleep(5,10)
-        print(response.status_code)
+        custom_sleep(2,4)
         if response.status_code == 200:
             return PILImage.open(BytesIO(response.content))
         else:
@@ -208,12 +208,12 @@ def excel_save(results, log):
         log.setText(f"{len(new_results)}/{len(results)} 이미지 다운로드 완료")
 
     # 새로운 데이터 프레임 생성
-    df = pd.DataFrame(new_results, columns=['img', 'order_number', 'title', 'item_link', 'cost', 'img_link'])
+    df = pd.DataFrame(new_results, columns=['img', 'order_number', 'title', 'cost', 'item_link', 'img_link'])
 
     # Excel 파일에 저장
     workbook = Workbook()
     sheet = workbook.active
-    sheet.append(['img', 'order_number', 'title', 'item_link', 'cost', 'img_link'])
+    sheet.append(['이미지', '주문번호', '제목', '금액', '상품링크주소', '이미지 링크주소'])
 
     # 이미지와 데이터 추가
     total_rows = len(df)
@@ -232,13 +232,25 @@ def excel_save(results, log):
 
     
     # 엑셀 서식
+    #가운데 맞춤
+    for cell in sheet['B']:
+        cell.alignment = cell.alignment.copy(horizontal='center', vertical='center')
+    for cell in sheet['C']:
+        cell.alignment = cell.alignment.copy(horizontal='center', vertical='center')
+    for cell in sheet['D']:
+        cell.alignment = cell.alignment.copy(horizontal='center', vertical='center')
+    for cell in sheet['E']:
+        cell.alignment = cell.alignment.copy(horizontal='center', vertical='center')
+    for cell in sheet['F']:
+        cell.alignment = cell.alignment.copy(horizontal='center', vertical='center')
     col_width, row_height = get_col_width_row_height(img.width, img.height)
+    
     sheet.column_dimensions['A'].width = col_width
-    sheet.column_dimensions['B'].width = 50
+    sheet.column_dimensions['B'].width = 20
     sheet.column_dimensions['C'].width = 50
-    sheet.column_dimensions['D'].width = 50
-    sheet.column_dimensions['E'].width = 50
-    sheet.column_dimensions['F'].width = 50
+    sheet.column_dimensions['D'].width = 10
+    sheet.column_dimensions['E'].width = 10
+    sheet.column_dimensions['F'].width = 10
     
     # 모든 행의 높이를 동일하게 설정
     def set_row_heights(sheet, height):
@@ -248,6 +260,8 @@ def excel_save(results, log):
 
     
     # Excel 파일 저장
+    log.clear()
+    log.setText("저장시작 이미지 파일 삭제중")
     workbook.save("updated_result.xlsx")
     workbook.close()
 
@@ -257,7 +271,8 @@ def excel_save(results, log):
             os.remove(f"temp_img_{index}.png")
         except :
             pass
-    print("저장완료")
+    log.clear()
+    log.setText("저장완료")
 
 def process_element(element):
     result = []
@@ -285,7 +300,7 @@ def process_element(element):
         except:
             img_link = "이미지 없음"
 
-        result.append([order_number, title, item_link, cost, img_link])
+        result.append([order_number, title, cost, item_link, img_link])
 
     return result
 
