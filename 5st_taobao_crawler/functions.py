@@ -40,17 +40,21 @@ def driver_init():
 
 def driver_login(driver):
     try :
-        # driver.find_element(By.CLASS_NAME, 'iconfont.icon-password').click()
-        # custom_sleep()
+        driver.find_element(By.CLASS_NAME, 'iconfont.icon-password').click()
+        custom_sleep()
+    except :
+        pass
+
+    try:
         driver.find_element(By.XPATH, '//*[@id="fm-login-id"]').send_keys(get_secrets('ID'))
         custom_sleep()
         driver.find_element(By.XPATH, '//*[@id="fm-login-password"]').send_keys(get_secrets('PW'))
         custom_sleep()
         driver.find_element(By.CLASS_NAME, 'fm-button.fm-submit.password-login').click()
         custom_sleep(7,10)
-    except :
+    except:
         pass
-    
+
     try :
         driver.find_element(By.ID, 'nc_1_n1z')
         return driver, True
@@ -82,8 +86,7 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
     #주문종류 선택
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[1]/label/span[2]/span/span[1]').click()
     custom_sleep()
-    driver.find_element(By.XPATH, 
-    f'//*[@id="list-bought-items"]/div[7]/div/div/div/ul/li[{order_type}]').click()
+    driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[7]/div/div/div/ul/li[{order_type}]').click()
     custom_sleep()
 
     #거래상태 선택
@@ -105,7 +108,6 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
     custom_sleep()
 
     # 끝날짜
-    #TODO : 아무 입력없으면 패스 로직
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[2]').click()
     custom_sleep()
     driver.find_element(By.XPATH, '//*[@id="list-bought-items"]/div[11]/div/div/div/div[1]/input').send_keys(end_date)
@@ -113,6 +115,7 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
 
     #검색버튼 클릭
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[3]/button').click()
+    custom_sleep()
     return driver
 
 def order_type_sellect(text):
@@ -172,12 +175,19 @@ def after_sale_service_sellect(text):
         return 3
     
 
-def excel_save(results):
+def excel_save(results, log):
     def download_image(url):
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) \
                 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
-        response = requests.get(url, headers=headers)
-        time.sleep(2)
+        try:
+            response = requests.get(url, headers=headers, timeout=5)
+        except requests.Timeout:
+            print(f"Timeout occurred while downloading {url}")
+            return None
+        except requests.exceptions.InvalidURL:
+            return None
+        custom_sleep(5,10)
+        print(response.status_code)
         if response.status_code == 200:
             return PILImage.open(BytesIO(response.content))
         else:
@@ -189,10 +199,13 @@ def excel_save(results):
         return (col_width, row_height)
     
     new_results = []
-    for row in results[:5]:
+    #TODO : 만약에 로그가 아래처럼 실시간으로 바뀐다면 이미지 다운로드도 실시간으로 알려주자
+    for row in results:
         img_link = row[-1]
         img = download_image(img_link)
         new_results.append([img, *row])
+        log.clear()
+        log.setText(f"{len(new_results)}/{len(results)} 이미지 다운로드 완료")
 
     # 새로운 데이터 프레임 생성
     df = pd.DataFrame(new_results, columns=['img', 'order_number', 'title', 'item_link', 'cost', 'img_link'])
@@ -203,6 +216,7 @@ def excel_save(results):
     sheet.append(['img', 'order_number', 'title', 'item_link', 'cost', 'img_link'])
 
     # 이미지와 데이터 추가
+    total_rows = len(df)
     for index, row in df.iterrows():
         img = row['img']
         img_path = f"temp_img_{index}.png"
@@ -213,8 +227,11 @@ def excel_save(results):
         else :
             pass
         sheet.append([""] + row[1:].tolist())
-    
+        log.clear()
+        log.setText(f"{index+1}/{total_rows} 데이터 입력 완료")
 
+    
+    # 엑셀 서식
     col_width, row_height = get_col_width_row_height(img.width, img.height)
     sheet.column_dimensions['A'].width = col_width
     sheet.column_dimensions['B'].width = 50
@@ -236,8 +253,10 @@ def excel_save(results):
 
     # 이미지 파일 삭제는 모든 이미지 추가 후에 수행
     for index in range(len(df)):
-        os.remove(f"temp_img_{index}.png")
-
+        try :
+            os.remove(f"temp_img_{index}.png")
+        except :
+            pass
     print("저장완료")
 
 def process_element(element):
@@ -266,17 +285,12 @@ def process_element(element):
         except:
             img_link = "이미지 없음"
 
-        # 추출된 정보를 리스트에 추가
         result.append([order_number, title, item_link, cost, img_link])
-        # 정보를 출력하자
-        # table에 출력하고
-        # 저장도 하자
 
     return result
 
 #get_산거리스
 def get_buylist(driver):
-    custom_sleep(2, 3)
     elements = driver.find_elements(By.XPATH, '//*[@id="tp-bought-root"]/div/div/table')
     
     with ThreadPoolExecutor(max_workers=10) as executor:
@@ -288,6 +302,7 @@ def get_buylist(driver):
     for result in results:
         all_results.extend(result)
 
+    #중간 저장 하려면 여기서 해야함
     return all_results
 
 def get_buylist_next_page(driver):

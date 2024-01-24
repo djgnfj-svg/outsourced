@@ -166,6 +166,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         return results
 
     def save(self):
+        current_datetime = datetime.now() - timedelta(hours=1, minutes=20)
+        current_time = f"{current_datetime.hour}:{current_datetime.minute}:{current_datetime.second}"
+        end_date = self.enddate.text()
+        end_date = end_date + " " + current_time
+        print(end_date)
+        return
         import pandas as pd
         import requests
         from openpyxl import Workbook

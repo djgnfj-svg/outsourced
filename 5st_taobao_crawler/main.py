@@ -1,5 +1,3 @@
-import debugpy
-
 from datetime import datetime, timedelta
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
 from PySide6.QtWidgets import QTableWidgetItem
@@ -11,7 +9,15 @@ from ui import Ui_MainWindow
 
 class WorkerSignals(QObject):
     finished = Signal(list)
+    
+class SaveTask(QRunnable):
+    def __init__(self, result, log):
+        super().__init__()
+        self.result = result
+        self.log = log
 
+    def run(self):
+        excel_save(self.result, self.log)
 
 class SearchTask(QRunnable):
     def __init__(self, main_window):
@@ -21,7 +27,6 @@ class SearchTask(QRunnable):
         self.is_stopped = False
 
     def run(self):
-        debugpy.debug_this_thread()
         result = self.main_window.perform_search()
         self.signals.finished.emit(result)
 
@@ -37,6 +42,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.is_started = False
         self.thread_pool = QThreadPool()
         self.driver = None
+        self.result = []
 
     def init_ui(self):
         self.search_btn.clicked.connect(self.start_search)
@@ -45,6 +51,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.excel_save_btn.setEnabled(False)
         self.search_stop_btn.setEnabled(False)
+        self.search_stop_btn.hide()
         self.pretableView.setEnabled(False)
         
         # GIF 애니메이션 로드
@@ -145,10 +152,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         start_date = self.startdate.text()
         start_date = start_date + " 0:00:00"
 
-        current_datetime = datetime.now() - timedelta(hours=1, minutes=20)
-        current_time = f"{current_datetime.hour}:{current_datetime.minute}:{current_datetime.second}"
-        end_date = self.enddate.text()
-        end_date = end_date + " " + current_time
+        if self.enddate.text() == QDate.currentDate().toString("yyyy-MM-dd"):
+            current_datetime = datetime.now() - timedelta(hours=1, minutes=20)
+            current_time = f"{current_datetime.hour}:{current_datetime.minute}:{current_datetime.second}"
+            end_date = self.enddate.text() + " " + current_time
+        else:
+            end_date = self.enddate.text() + " 9:59:59"
 
         product_name = self.name_input.text() if self.name_input.text() else ""
         seller_name = self.seller_input.text() if self.seller_input.text() else ""
@@ -183,20 +192,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else :
             self.driver.refresh()
             
+        self.show_log_labal.clear()
+        self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+        self.show_log_labal.setText("검색을 시작합니다. 검색량에 따라 다소 시간이 걸립니다.")
         self.driver = search_taobao(self.driver, product_name, seller_name, start_date, end_date,
                     order_type, trans_status, review_status, after_sale_service)
         
-        # TODO : 분해해서 쓰레드 로직을 만들어야함
+        # 검색 시작
+        # 출력 문자
+        self.show_log_labal.clear()
+        self.show_log_labal.setText("데이터 크롤링 시작합니다.")
         while True:
             if self.search_task.is_stopped:
                 self.is_finished = False
                 self.search_task.is_stopped = False
                 return []
-            # 쌓이도록 만들어야함
+            
             new_buylist = get_buylist(self.driver)
             self.result.extend(new_buylist)  # 'new_buylist'를 'result'에 추가
             
-            # 테이블에 결과 출력
+            self.show_log_labal.clear()
+            # TODO : max페이지 가져온다음에 몇페이지 단위인지 알려주자 (물어본다음 바꾸자 ㅇㅇ)
+            self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+            self.show_log_labal.setText(f"현재까지 {len(self.result)}개의 주문을 검색하였습니다.")
+
+            # # 테이블에 결과 출력
             self.pretableView.setRowCount(len(self.result))
             for i, row in enumerate(self.result):
                 for j, item in enumerate(row):
@@ -213,7 +233,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         return []
 
     def save(self):
-        excel_save(self.result)
+        self.show_log_labal.clear()
+        self.show_log_labal.setStyleSheet("font-size: 20px; color: blue")
+        self.show_log_labal.setText(f"엑셀파일로 저장중입니다. 페이지에 따라 시간이 걸릴 수 있습니다.")
+        self.search_btn.setEnabled(False)
+        self.excel_save_btn.setEnabled(False)
+        self.search_stop_btn.setEnabled(False)
+        save_task = SaveTask(self.result, self.show_log_labal)
+        self.thread_pool.start(save_task)
 
 
 if __name__ == "__main__":
