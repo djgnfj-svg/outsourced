@@ -1,15 +1,20 @@
+import random
 import time
 import requests
-
+import csv
 from datetime import datetime
+from typing import Callable
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtWidgets import QApplication, QMainWindow, QTableWidgetItem
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
 
+def custom_sleep(min=2, max=3):
+    time.sleep(random.uniform(min, max))
+   
 def _set_total_months_difference(date_string):
     input_date = datetime.strptime(date_string, '%Y-%m-%d')
     current_date = datetime.now()
@@ -20,38 +25,12 @@ def _set_total_months_difference(date_string):
     total_months_difference = years_difference * 12 + months_difference
     return total_months_difference
 
-def main_search(main_window : QMainWindow):
-    date_string = main_window.date_input.date().toString('yyyy-MM-dd')
-
-    options = webdriver.ChromeOptions() 
-    options.add_experimental_option("excludeSwitches", ["enable-logging"])
-    total_months_difference = _set_total_months_difference(date_string)
-    driver = webdriver.Chrome(options=options)
-    driver.maximize_window()
-    
-    if main_window.word_Radiobtn.isChecked():
-        driver.get(main_window.current_url + "&s_type=search_subject_memo&s_keyword=.25")
-        driver.implicitly_wait(5)
-        main_window.log_browser.append('검색어로 검색합니다.')
-        word_search(driver, total_months_difference,date_string, main_window.log_browser)
-
-    elif main_window.comment_Radiobtn.isChecked():
-        driver.get(main_window.current_url + "&s_type=search_comment&s_keyword=.25")
-        driver.implicitly_wait(5)
-        main_window.log_browser.append('댓글로 검색합니다.')
-        comment_search(driver, total_months_difference,date_string, main_window.log_browser)
-
-    else:
-        main_window.log_browser.append('검색어를 선택해주세요.')
-    
-    return
-
-def _set_date(driver:webdriver.Chrome, total_months_difference:int, date, log):
+def _set_date(driver:webdriver.Chrome, total_months_difference:int, date, log_func):
     driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[2]/button').click()
     driver.find_element(By.XPATH, '//*[@id="calendarInput"]').click()
     
+    # 월단위 이동
     for _ in range(total_months_difference):
-        print('월 이동')
         driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[3]/div/div[2]/div[2]/div/div/div/div[1]/button').click()
         time.sleep(1)
 
@@ -59,79 +38,138 @@ def _set_date(driver:webdriver.Chrome, total_months_difference:int, date, log):
     # 날짜로 이동
     element = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, f"//td[@data-day='{date}']")))
     element.click()
-    time.sleep(3)
+    custom_sleep()
 
     driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[3]/div/div[2]/div[2]/button').click()
-    #TODO : 여기서 빨간글씨가 뜬다면 날짜가 없는것이므로 다시 검색해야함
-    time.sleep(3)
-    is_page = driver.find_elements(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[3]/div/div[2]/div[3]')
-    if is_page:
-        log.append("The element exists.")
-        pass
-    else:
-        log.append("The element does not exist.")
-        return
+    custom_sleep()
 
-def word_search(driver:webdriver.Chrome, total_months_difference:int, date, log):
+def _is_content(driver:webdriver.Chrome, log_func):
+    element = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CLASS_NAME, 'hint_txt.font_red')))
+    # element의 스타일이 display: none; 이면 글이 없는것
+    if element.get_attribute("style") == 'display: none;':
+        return True
+    else :
+        return False
+
+def main_search(main_window : QMainWindow, log_func:Callable, view_table):
+    date_string = main_window.date_input.date().toString('yyyy-MM-dd')
+    total_months_difference = _set_total_months_difference(date_string)
+
+    user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
+
+    # 크롬 옵션 인스턴스 생성
+    options = webdriver.ChromeOptions()
+    options.add_argument(f'user-agent={user_agent}')
+    options.add_experimental_option('excludeSwitches', ['enable-logging'])
+
+    # 크롬 드라이버에 옵션 적용
+    driver = webdriver.Chrome(options=options)
+    driver.maximize_window()
+
+    result = []    
+    if main_window.word_Radiobtn.isChecked():
+        driver.get(main_window.current_url + "&s_type=search_subject_memo&s_keyword=.25")
+        driver.implicitly_wait(5)
+        log_func('검색어로 검색합니다.', 'blue')
+        result = word_search(driver, total_months_difference, date_string, log_func, view_table)
+
+    elif main_window.comment_Radiobtn.isChecked():
+        driver.get(main_window.current_url + "&s_type=search_comment&s_keyword=.25")
+        driver.implicitly_wait(5)
+        log_func('댓글로 검색합니다.', 'blue')
+        result = comment_search(driver, total_months_difference, date_string, log_func, view_table)
+
+    else:
+        log_func('검색어를 선택해주세요.', 'red')
+    driver.quit()
+    return result
+
+def word_search(driver:webdriver.Chrome, total_months_difference:int, date, log_func, view_table):
     class BreakIt(Exception): pass
-    _set_date(driver, total_months_difference, date, log)
-    
+
+    _set_date(driver, total_months_difference, date, log_func)
+    is_content = _is_content(driver, log_func)
+    if not is_content:
+        return []
+
+    result = []
+    page = 1
+    base_url = driver.current_url
+    focus_date = datetime.strptime(date, '%Y-%m-%d')
     try:
-        page = 1
-        base_url = driver.current_url
-        focus_date = datetime.strptime(date, '%Y-%m-%d')
         while True:
             is_move_page = driver.current_url
             driver.get(base_url + f"&page={page}")
+            custom_sleep(2,4)
             driver.implicitly_wait(5)
 
             # 최대페이지를 넘어가면 1만개 더 로드하는로직
             if is_move_page == driver.current_url:
                 driver.find_element(By.CLASS_NAME, 'search_next').click()
                 page = 1
+                base_url = driver.current_url
                 driver.implicitly_wait(5)
                 continue
-            # 시간측정
-            start_time = time.time()
+
             elements = driver.find_elements(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[3]/table/tbody')
             for element in elements:
                 posts = element.find_elements(By.CLASS_NAME, 'ub-content.us-post')
                 for post in posts:
                     title = post.find_element(By.CLASS_NAME, 'gall_tit.ub-word').text
-                    writer = post.find_element(By.CLASS_NAME, 'gall_writer.ub-writer').text
+                    commenter = post.find_element(By.CLASS_NAME, 'gall_writer.ub-writer').text
                     write_time = post.find_element(By.CLASS_NAME, 'gall_date').get_attribute("title")
 
+                    if "(" in commenter:
+                        writer_name, writer_ip = commenter.split("(")
+                        writer_ip = writer_ip.replace(")", "")
+                    else:
+                        writer_name = commenter
+                        writer_ip = "IP없음"
                     # 시간을 제외하고 년-월-일만 남김
                     datetime_object = datetime.strptime(write_time, '%Y-%m-%d %H:%M:%S')
                     date_only = datetime_object.date()
                     if date_only != focus_date.date():
-                        log.append("검색이 완료 되었습니다.")
                         raise BreakIt
-                    log.append(title + writer + write_time)
-            end_time = time.time()
-            print(end_time-start_time)
+                    
+                    # 새 행을 추가
+                    row_position = view_table.rowCount()
+                    view_table.insertRow(row_position)
+
+                    # 각 열에 항목을 추가
+                    view_table.setItem(row_position, 0, QTableWidgetItem(title))
+                    view_table.setItem(row_position, 1, QTableWidgetItem(writer_name))
+                    view_table.setItem(row_position, 2, QTableWidgetItem(writer_ip))
+                    view_table.setItem(row_position, 3, QTableWidgetItem(write_time))
+                    result.append([title,writer_name, writer_ip,write_time])
             page += 1
-            driver.implicitly_wait(5)
+            log_func(f'현재 {len(result)}개를 크롤링 했습니다.', 'blue')
     except BreakIt:
         pass
+    return result
 
-def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, log):
+def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, log_func, view_table):
     class BreakIt(Exception): pass
-    _set_date(driver, total_months_difference, date, log)
-    
+    _set_date(driver, total_months_difference, date, log_func)
+    is_content = _is_content(driver, log_func)
+    if not is_content:
+        return []
+
+    result = []
+    page = 1
+    base_url = driver.current_url
+    focus_date = datetime.strptime(date, '%Y-%m-%d')
     try:
-        page = 1
-        base_url = driver.current_url
-        focus_date = datetime.strptime(date, '%Y-%m-%d')
         while True:
             is_move_page = driver.current_url
             driver.get(base_url + f"&page={page}")
+            custom_sleep(2,4)
             driver.implicitly_wait(5)
 
             # 최대페이지를 넘어가면 1만개 더 로드하는로직
             if is_move_page == driver.current_url:
                 driver.find_element(By.CLASS_NAME, 'search_next').click()
                 page = 1
+                base_url = driver.current_url
                 driver.implicitly_wait(5)
                 continue
             
@@ -142,17 +180,52 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                 for post, comment in zip(posts, comments):
                     post_num = post.find_element(By.CLASS_NAME, 'gall_num').text
                     comment_comtent = comment.find_element(By.CLASS_NAME, 'sch_cmt').text
-                    comment_writer = comment.find_element(By.XPATH, 'td[2]').text
+                    commenter = comment.find_element(By.XPATH, 'td[2]').text
+
+                    if "(" in commenter:
+                        writer_name, writer_ip = commenter.split("(")
+                        writer_ip = writer_ip.replace(")", "")
+                    else:
+                        writer_name = commenter
+                        writer_ip = "IP없음"
+                    
                     write_time = post.find_element(By.CLASS_NAME, 'gall_date').get_attribute("title")
 
+
+                    #comment_time 다른값들과 다르게 01.17 이렇게 되어있다 그러니 비교를위해 변경해야한다.
                     # 시간을 제외하고 년-월-일만 남김
-                    datetime_object = datetime.strptime(write_time, '%Y-%m-%d %H:%M:%S')
+                    comment_time = comment.find_element(By.CLASS_NAME, 'gall_date').text
+                    if len(comment_time.split('.')) == 2:
+                        comment_time = f'{datetime.now().year}.{comment_time}'
+                    comment_time = comment_time.replace('.', '-') # 년도가 다르면 그냥 년도를 줌 ㅇㅇ
+                    # 00:00:00 더하기
+                    comment_time += ' 00:00:00'       
+                    datetime_object = datetime.strptime(comment_time, '%Y-%m-%d %H:%M:%S')
                     date_only = datetime_object.date()
                     if date_only != focus_date.date():
                         raise BreakIt
-                    log.append(post_num + comment_comtent + comment_writer + write_time)
+                    
+                    # 새 행을 추가
+                    row_position = view_table.rowCount()
+                    view_table.insertRow(row_position)
+
+                    # 각 열에 항목을 추가
+                    view_table.setItem(row_position, 0, QTableWidgetItem(post_num))
+                    view_table.setItem(row_position, 1, QTableWidgetItem(comment_comtent))
+                    view_table.setItem(row_position, 2, QTableWidgetItem(writer_name))
+                    view_table.setItem(row_position, 2, QTableWidgetItem(writer_ip))
+                    view_table.setItem(row_position, 3, QTableWidgetItem(write_time))
+                    result.append([post_num, comment_comtent, writer_name,writer_ip, write_time])
             page += 1
-            driver.implicitly_wait(5)
+            log_func(f'현재 {int(len(result)/2)}개를 크롤링 했습니다.', 'blue')
     except BreakIt:
         pass
-    pass        
+    return result
+
+def csv_save(result: list, log):
+    file_name = 'result.csv'
+
+    with open(file_name, 'w', newline='', encoding='utf-8') as file:
+        writer = csv.writer(file)
+        writer.writerows(result)
+    

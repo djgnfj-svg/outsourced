@@ -15,9 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDateEdit, QHBoxLayout, QLabel,
-    QLineEdit, QMainWindow, QPushButton, QRadioButton,
-    QSizePolicy, QStatusBar, QTextBrowser, QWidget)
+from PySide6.QtWidgets import (QApplication, QDateEdit, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QMainWindow, QPushButton,
+    QRadioButton, QSizePolicy, QStatusBar, QTableWidget,
+    QTableWidgetItem, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -26,9 +27,6 @@ class Ui_MainWindow(object):
         MainWindow.resize(791, 577)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
-        self.log_browser = QTextBrowser(self.centralwidget)
-        self.log_browser.setObjectName(u"log_browser")
-        self.log_browser.setGeometry(QRect(10, 190, 771, 291))
         self.gallery_label = QLabel(self.centralwidget)
         self.gallery_label.setObjectName(u"gallery_label")
         self.gallery_label.setGeometry(QRect(20, 30, 91, 31))
@@ -96,6 +94,9 @@ class Ui_MainWindow(object):
         self.log_label = QLabel(self.centralwidget)
         self.log_label.setObjectName(u"log_label")
         self.log_label.setGeometry(QRect(20, 130, 751, 51))
+        self.view_table = QTableWidget(self.centralwidget)
+        self.view_table.setObjectName(u"view_table")
+        self.view_table.setGeometry(QRect(10, 200, 771, 291))
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
