@@ -17,14 +17,15 @@ class WorkerSignals(QObject):
     finished = Signal(list)
 
 class SaveTask(QRunnable):
-    def __init__(self, _result, _log):
+    def __init__(self, _result, _log, _column_num):
         super().__init__()
         self.signals = WorkerSignals()
         self.result = _result
         self.log = _log
+        self.column_num = _column_num
 
     def run(self):
-        csv_save(self.result, self.log)
+        csv_save(self.result, self.log, self.column_num)
         self.signals.finished.emit([])
     
 class SearchTask(QRunnable):
@@ -163,7 +164,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def start_save_task(self):
         self._set_log_label('저장중 입니다..', 'blue')
-        save_task = SaveTask(self.result, self.log_label)
+        save_task = SaveTask(self.result, self.log_label, self.view_table.columnCount())
         save_task.signals.finished.connect(self.on_save_finished)
         self.thread_pool.start(save_task)
 

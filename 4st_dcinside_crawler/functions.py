@@ -200,9 +200,13 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                     comment_time = comment.find_element(By.CLASS_NAME, 'gall_date').text
                     if len(comment_time.split('.')) == 2:
                         comment_time = f'{datetime.now().year}.{comment_time}'
+                    elif len(comment_time.split('.')) == 3:
+                        comment_time = '20' + comment_time
                     comment_time = comment_time.replace('.', '-') # 년도가 다르면 그냥 년도를 줌 ㅇㅇ
                     # 00:00:00 더하기
-                    comment_time += ' 00:00:00'       
+                    comment_time += ' 00:00:00'
+                    
+
                     datetime_object = datetime.strptime(comment_time, '%Y-%m-%d %H:%M:%S')
                     date_only = datetime_object.date()
                     if date_only != focus_date.date():
@@ -216,19 +220,24 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                     view_table.setItem(row_position, 0, QTableWidgetItem(post_num))
                     view_table.setItem(row_position, 1, QTableWidgetItem(comment_comtent))
                     view_table.setItem(row_position, 2, QTableWidgetItem(writer_name))
-                    view_table.setItem(row_position, 2, QTableWidgetItem(writer_ip))
-                    view_table.setItem(row_position, 3, QTableWidgetItem(write_time))
+                    view_table.setItem(row_position, 3, QTableWidgetItem(writer_ip))
+                    view_table.setItem(row_position, 4, QTableWidgetItem(write_time))
                     result.append([post_num, comment_comtent, writer_name,writer_ip, write_time])
             page += 1
-            log_func(f'현재 {int(len(result)/2)}개를 크롤링 했습니다.', 'blue')
+            log_func(f'현재 {int(len(result))}개를 크롤링 했습니다.', 'blue')
     except BreakIt:
         pass
     return result
 
-def csv_save(result: list, log):
+def csv_save(result: list, log, column_num):
     file_name = 'result.csv'
+    if column_num == 5:
+        headers = ['POST 번호', '댓글내용', '댓글 작성자','댓글 작성자IP', 'POST 작성시간']
+    elif column_num == 4:
+        headers = ['내용', '작성자ID', '작성자IP', '작성일']
 
     with open(file_name, 'w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
+        writer.writerow(headers)  # 헤더를 작성합니다.
         writer.writerows(result)
     
