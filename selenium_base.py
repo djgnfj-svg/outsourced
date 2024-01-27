@@ -7,7 +7,7 @@ import random
 
 # 셀레니움 웹 드라이버 생성
 options = webdriver.ChromeOptions()
-options.add_argument('headless')
+# options.add_argument('headless')
 options.add_experimental_option("excludeSwitches", ["enable-logging"])
 
 driver = webdriver.Chrome(options=options)

@@ -119,12 +119,14 @@ def word_search(driver:webdriver.Chrome, total_months_difference:int, date, log_
                     commenter = post.find_element(By.CLASS_NAME, 'gall_writer.ub-writer').text
                     write_time = post.find_element(By.CLASS_NAME, 'gall_date').get_attribute("title")
 
-                    if "(" in commenter:
-                        writer_name, writer_ip = commenter.split("(")
-                        writer_ip = writer_ip.replace(")", "")
+                    if "(" in commenter and ")" in commenter:
+                        writer_name, rest = commenter.rsplit("(", 1)
+                        writer_name = writer_name.strip()
+                        writer_ip = rest.replace(")", "").strip()
                     else:
                         writer_name = commenter
                         writer_ip = "IP없음"
+
                     # 시간을 제외하고 년-월-일만 남김
                     datetime_object = datetime.strptime(write_time, '%Y-%m-%d %H:%M:%S')
                     date_only = datetime_object.date()
@@ -182,9 +184,10 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                     comment_comtent = comment.find_element(By.CLASS_NAME, 'sch_cmt').text
                     commenter = comment.find_element(By.XPATH, 'td[2]').text
 
-                    if "(" in commenter:
-                        writer_name, writer_ip = commenter.split("(")
-                        writer_ip = writer_ip.replace(")", "")
+                    if "(" in commenter and ")" in commenter:
+                        writer_name, rest = commenter.rsplit("(", 1)
+                        writer_name = writer_name.strip()
+                        writer_ip = rest.replace(")", "").strip()
                     else:
                         writer_name = commenter
                         writer_ip = "IP없음"

@@ -148,6 +148,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def start_search_task(self):
         self._set_searching()
+        self.date_btn.setEnabled(False)
+        self.date_input.setEnabled(False)
         self._set_log_label('검색을 시작합니다.', 'blue')
         # TODO : 만약에 finish가 됬는데 시도하면 물어는 보자
         search_task = SearchTask(self, self._set_log_label, self.view_table)
