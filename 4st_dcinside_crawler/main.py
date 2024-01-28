@@ -140,12 +140,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             # TODO : 재시도 로직 활성화
         else:
             self.result = result
-            self._set_log_label(f'총 {len(result)}만큼 검색되었습니다. 검색을 종료합니다.', 'blue')
+            self._set_log_label(f'총 {len(result)}만큼 검색되었습니다. 잠시만 기다려주세요.', 'blue')
             
             self.is_finished = True
             self.save_btn.setEnabled(True)
             self.date_btn.setEnabled(False)
             self.date_input.setEnabled(False)
+            self._set_log_label(f'총 {len(result)}만큼 검색되었습니다. 저장가능합니다.', 'blue')
 
     def start_search_task(self):
         self._set_searching()

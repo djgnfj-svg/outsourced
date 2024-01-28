@@ -61,10 +61,10 @@ def main_search(main_window : QMainWindow, log_func:Callable, view_table):
     options = webdriver.ChromeOptions()
     options.add_argument(f'user-agent={user_agent}')
     options.add_experimental_option('excludeSwitches', ['enable-logging'])
-
     # 크롬 드라이버에 옵션 적용
     driver = webdriver.Chrome(options=options)
     driver.maximize_window()
+    driver.implicitly_wait(5)
 
     result = []    
     if main_window.word_Radiobtn.isChecked():
@@ -165,17 +165,17 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
             is_move_page = driver.current_url
             driver.get(base_url + f"&page={page}")
             custom_sleep(2,4)
-            driver.implicitly_wait(5)
 
             # 최대페이지를 넘어가면 1만개 더 로드하는로직
             if is_move_page == driver.current_url:
                 driver.find_element(By.CLASS_NAME, 'search_next').click()
                 page = 1
                 base_url = driver.current_url
-                driver.implicitly_wait(5)
                 continue
             
-            elements = driver.find_elements(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[3]/table/tbody')
+            wait = WebDriverWait(driver, 10)  # 10초 동안 대기
+            elements = wait.until(EC.presence_of_all_elements_located((By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[3]/table/tbody')))
+
             for element in elements:
                 posts = element.find_elements(By.CLASS_NAME, 'ub-content.us-post')
                 comments = element.find_elements(By.CLASS_NAME, 'search.search_comment')
@@ -183,6 +183,7 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                     post_num = post.find_element(By.CLASS_NAME, 'gall_num').text
                     comment_comtent = comment.find_element(By.CLASS_NAME, 'sch_cmt').text
                     commenter = comment.find_element(By.XPATH, 'td[2]').text
+                    write_time = post.find_element(By.CLASS_NAME, 'gall_date').get_attribute("title")
 
                     if "(" in commenter and ")" in commenter:
                         writer_name, rest = commenter.rsplit("(", 1)
@@ -192,7 +193,6 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
                         writer_name = commenter
                         writer_ip = "IP없음"
                     
-                    write_time = post.find_element(By.CLASS_NAME, 'gall_date').get_attribute("title")
 
 
                     #comment_time 다른값들과 다르게 01.17 이렇게 되어있다 그러니 비교를위해 변경해야한다.
@@ -227,6 +227,8 @@ def comment_search(driver:webdriver.Chrome, total_months_difference:int, date, l
             log_func(f'현재 {int(len(result))}개를 크롤링 했습니다.', 'blue')
     except BreakIt:
         pass
+    except Exception as e:
+        log_func(f'에러가 발생했습니다. {e}', 'red')
     return result
 
 def csv_save(result: list, log, column_num):
