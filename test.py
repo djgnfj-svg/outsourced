@@ -1,88 +1,36 @@
-# -*- coding: utf-8 -*-
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import StaleElementReferenceException
-import time
-import datetime
-import pandas as pd
+import sys
+from PySide6.QtWidgets import QApplication, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QUrl
+from PySide6.QtWebEngineWidgets import QWebEngineView
 
-# 데이터가 있을때 없을때 많을때를 예외처리해야한다. 처음부터 진행
+class BrowserWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.initUI()
 
-# #0-1. 바이비트 URL
-bybit_url = 'https://www.bybit.com/copyTrade/trade-center/detail?leaderMark=TmVgkTVBM9weSa%2ByxdL%2F3w%3D%3D&profileDay=30&copyFrom=CTIndex'
+    def initUI(self):
+        self.setWindowTitle('Web Browser Example')
+        self.setGeometry(300, 300, 800, 600)
 
+        self.webView = QWebEngineView()
+        self.button = QPushButton('Go to Naver')
+        self.button.clicked.connect(self.open_naver)
 
-# 0. 기존 셋업
-options = webdriver.ChromeOptions()
-options.add_experimental_option("excludeSwitches", ["enable-logging"])
-driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=options)
-driver.maximize_window()
-wait = WebDriverWait(driver, 10)
-    
-    # 1. 바이비트 크롤링
-driver.get(bybit_url)
-wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="radix-:r0:-trigger-orders"]')))
+        layout = QVBoxLayout()
+        layout.addWidget(self.button)
+        layout.addWidget(self.webView)
 
-def collect_data_from_page(driver):
-    # 현재 페이지의 데이터를 추출하는 코드
-    datas = []
-    try :
-        names = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[1]/div/div[1]/span[1]')
-        positions = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[1]/div/div[1]/span[2]')
-        leverages = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[1]/div/div[2]')
-        entry_prices = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[2]')
-        market_prices = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[3]')
-        ord_qt = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[4]')
-        unrealizedpnl = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table/tbody/tr/td[5]')
-        for i in range(len(names)):
-            data = [names[i].text, positions[i].text, leverages[i].text, entry_prices[i].text, market_prices[i].text, ord_qt[i].text, unrealizedpnl[i].text]
-            datas.append(data)
-    except:
-        pass
-    if names == []:
-        print("[바이비트] 데이터가 없는 유저입니다.")
-        return False
-        
-    return datas
+        self.setLayout(layout)
 
+    def open_naver(self):
+        self.webView.setUrl(QUrl("http://naver.com"))
 
-bybiy_data = []
+def main():
+    app = QApplication(sys.argv)
+    window = BrowserWindow()
+    window.show()
+    sys.exit(app.exec_())
 
-#Trades 탭을 클릭
-trades_tab = driver.find_element(By.XPATH, '//*[@id="radix-:r0:-trigger-orders"]')
-trades_tab.click()
-time.sleep(2)
+if __name__ == '__main__':
+    main()
 
-# 페이지 넘버 요소를 찾고 각 페이지를 순회
-page_numbers = driver.find_elements(By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/ul/li')
-
-# #화면에 페이지가 없을경우 클릭할 수 없어서 스크롤을 내린다.
-driver.execute_script("window.scrollBy(0, 500)") 
-time.sleep(2)
-
-if len(page_numbers) == 0:
-    page_data = collect_data_from_page(driver)
-    if page_data:
-        bybiy_data.extend(page_data)
-        print('[바이비트] 페이지가 없는 유저입니다.')
-else:
-    for i in range(2, len(page_numbers)):  # 첫 번째와 마지막 '이전', '다음' 버튼을 제외한 페이지 수에 맞게 반복
-        page_number = driver.find_element(By.XPATH, f'//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/ul/li[{i}]')
-        page_number.click()
-        
-        WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, '//*[@id="radix-:r0:-content-orders"]/div[1]/div[2]/div/div/div/div/div/div/div/table')))
-        
-        # 현재 페이지의 데이터를 수집
-        page_data = collect_data_from_page(driver)
-        bybiy_data.extend(page_data)
-        
-        time.sleep(2)
-
-if len(bybiy_data) != 0:
-    bybit_data_df = pd.DataFrame(bybiy_data, columns=['symbol', 'side', 'position', 'entry_price', 'market_price', 'order_qty', 'unrealized_PnL'])
-    print("==========바이비트 데이터 입니다.==========")
-    print(bybit_data_df.head())

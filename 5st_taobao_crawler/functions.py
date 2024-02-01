@@ -3,6 +3,7 @@ import random
 import time
 import os
 from io import BytesIO
+from bs4 import BeautifulSoup
 
 import pandas as pd
 import requests
@@ -18,15 +19,67 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-from selenium.common.exceptions import SessionNotCreatedException, InvalidArgumentException
+from selenium.common.exceptions import SessionNotCreatedException, InvalidArgumentException, ElementClickInterceptedException
+
+
 def get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]
     return token
 
+
 def custom_sleep(min=2, max=3):
     time.sleep(random.uniform(min, max))
+
+
+def order_type_sellect(text):
+    order_dict = {
+        "전체": 1,
+        "항공권 주문": 2,
+        "디지털 주문": 3,
+        "제품저정관리명령": 4,
+        "온라인 게임 주문": 5,
+        "호텔 주문": 6,
+        "보험 주문": 7,
+        "기업 구매 주문": 8
+    }
+    return order_dict.get(text)
+
+
+def trans_status_sellect(text):
+    trans_dict = {
+        "전체": 1,
+        "내 평가가 필요해": 2,
+        "나는 평가했다.": 3,
+        "상대방이 댓글을 달았내요": 4,
+        "양측 모두 의견을 밝혔습니다.": 5
+    }
+    return trans_dict.get(text)
+
+
+def review_status_sellect(text):
+    review_dict = {
+        "전체": 1,
+        "구매자의 결제를 기다리는 중": 2,
+        "결제 확인 중": 3,
+        "구매자가 지불했습니다.": 4,
+        "판매자가 배송함": 5,
+        "거래성공": 6,
+        "거래종료": 7,
+        "환불 중인 주문": 8
+    }
+    return review_dict.get(text)
+
+
+def after_sale_service_sellect(text):
+    service_dict = {
+        "전체": 1,
+        "불평": 2,
+        "환불": 3
+    }
+    return service_dict.get(text)
     
+
 # 드라이버 초기화 (드라이버가 안켜지거나, 이미 켜져있거나, user.json이 잘못되어있거나)
 def driver_init():
     try:
@@ -35,16 +88,17 @@ def driver_init():
         options = Options()
         options.add_argument(f"--user-data-dir={user_data}")
         options.add_experimental_option('excludeSwitches', ['enable-automation'])
-        
+        options.add_experimental_option("detach", True)
+
 
         current_directory = os.path.dirname(os.path.abspath(__file__))
         chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
         service = Service(executable_path=chrome_driver_path)
         driver = webdriver.Chrome(service=service, options=options)
         driver.maximize_window()
-
-        driver.get("https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm")
+   
         driver.implicitly_wait(10)
+        driver.get("https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm")
     except SessionNotCreatedException:
         raise SessionNotCreatedException
     except KeyError:
@@ -53,7 +107,17 @@ def driver_init():
         raise InvalidArgumentException
     return driver
 
-def driver_login(driver):
+
+def driver_login(driver, log):
+    for i in range(15):
+        log(f"{i*4}/{60}초 이후에 자동로그인 시작됩니다. QR인증으로 로그인해 주세요.", "green")
+        try :
+            driver.find_element(By.CLASS_NAME, 'search-mod__more-button___nbIba')
+            log("로그인 성공이 확인되었습니다. 잠시만 기다려 주세요.", "blue")
+            return driver, False
+        except NoSuchElementException:
+            pass
+
     try :
         driver.find_element(By.CLASS_NAME, 'iconfont.icon-password').click()
         custom_sleep()
@@ -80,6 +144,7 @@ def driver_login(driver):
         pass
 
     return driver, False
+
 
 def search_taobao(driver, product_name, seller_name, start_date, end_date,
                       order_type, trans_status, review_status, after_sale_service):
@@ -135,62 +200,7 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
     custom_sleep()
     return driver
 
-def order_type_sellect(text):
-    if text == "전체":
-        return 1
-    elif text == "항공권 주문":
-        return 2
-    elif text == "디지털 주문":
-        return 3
-    elif text == "제품저정관리명령":
-        return 4
-    elif text == "온라인 게임 주문":
-        return 5
-    elif text == "호텔 주문":
-        return 6
-    elif text == "보험 주문":
-        return 7
-    elif text == "기업 구매 주문":
-        return 8
-    
-def trans_status_sellect(text):
-    if text == "전체":
-        return 1
-    elif text == "내 평가가 필요해":
-        return 2
-    elif text == "나는 평가했다.":
-        return 3
-    elif text == "상대방이 댓글을 달았내요":
-        return 4
-    elif text == "양측 모두 의견을 밝혔습니다.":
-        return 5
-    
-def review_status_sellect(text):
-    if text == "전체":
-        return 1
-    elif text == "구매자의 결제를 기다리는 중":
-        return 2
-    elif text == "결제 확인 중":
-        return 3
-    elif text == "구매자가 지불했습니다.":
-        return 4
-    elif text == "판매자가 배송함":
-        return 5
-    elif text == "거래성공":
-        return 6
-    elif text == "거래종료":
-        return 7
-    elif text == "환불 중인 주문":
-        return 8
-    
-def after_sale_service_sellect(text):
-    if text == "전체":
-        return 1
-    elif text == "불평":
-        return 2
-    elif text == "환불":
-        return 3
-    
+
 def excel_save(results, log):
     def download_image(url):
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) \
@@ -218,6 +228,8 @@ def excel_save(results, log):
     new_results = []
     for row in results:
         img_link = row[-2]
+        if not img_link.startswith('https:'):
+            img_link = 'https:' + img_link
         img = download_image(img_link)
         new_results.append([img, *row])
         log.clear()
@@ -299,72 +311,81 @@ def excel_save(results, log):
     log.clear()
     log.setText("저장완료")
 
-def process_element(element, driver):
+
+def process_element(html_content, invoice_driver, driver):
+    soup = BeautifulSoup(html_content, 'html.parser')
     result = []
     # 주문 번호 추출
-    order_number = element.find_element(By.XPATH, 'tbody[1]/tr/td[1]/span/span[3]').text
+    order_number = soup.select_one('tbody:nth-of-type(1) > tr > td:nth-of-type(1) > span > span:nth-of-type(3)').text
 
-    # 각 구매 항목에 대한 정보 추출
+    # TODO : 다른방법으로 request없이 진행하자
+    # 1. 번호순으로 정렬하기
+    # 2. 만약에 송장번호가 없는행에는 0 이렇게하기
+    # 3. 리스트를 돌면서 송장번호에 마우스 올리기
+    # 4. 근데 그러면 다음으로 가는 로직이 막힘.
+    # 5. 솔직히 1000번정도 한거여서 막힌듯 5시에 다시시도 해보자 22~29까지
+
+    # 아래부분에서 
     try :
-        invoice_btn = element.find_element(By.ID, 'viewLogistic')
-        invoice_btn.click()
-        custom_sleep(1,2)
+        invoice_href = invoice_driver.find_element(By.ID, 'viewLogistic').get_attribute('href')
+        driver.execute_script(f"window.open('{invoice_href}');")
+        custom_sleep(2,3)
         driver.switch_to.window(driver.window_handles[1])
         
-        custom_sleep(4,7)
-        wait = WebDriverWait(driver, 10)  # 10초 동안 기다립니다.
+        custom_sleep(2,5)
+        wait = WebDriverWait(driver, 10)
         invoice_number = wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="root"]/div[2]/div/div[3]/div[1]/div[1]/span[2]'))).text
         driver.close()
         driver.switch_to.window(driver.window_handles[0])
-        custom_sleep(2,4)
-
     except NoSuchElementException:
         invoice_number = "운송장번호 없음"
 
-
-    buy_items = element.find_elements(By.XPATH, 'tbody[2]/tr')
+    buy_items = soup.select('tbody:nth-of-type(2) > tr')
     for item in buy_items:
         # 제목 추출
-        title = item.find_element(By.XPATH, 'td[1]/div/div[2]/p[1]/a[1]/span[2]').text
-        try:
-            sub_title = item.find_element(By.XPATH, 'td[1]/div/div[2]/p[2]').text
-            title = title + "\n" + sub_title
-        except:
-            pass
+        title = item.select_one('td:nth-of-type(1) > div > div:nth-of-type(2) > p:nth-of-type(1) > a:nth-of-type(1) > span:nth-of-type(2)').text
+        sub_title_tag = item.select_one('td:nth-of-type(1) > div > div:nth-of-type(2) > p:nth-of-type(2)')
+        if sub_title_tag:
+            title += "\n" + sub_title_tag.text
+
         # 항목 링크 추출
-        item_link = item.find_element(By.XPATH, 'td[1]/div/div[2]/p[1]/a[1]').get_attribute('href')
+        item_link = item.select_one('td:nth-of-type(1) > div > div:nth-of-type(2) > p:nth-of-type(1) > a:nth-of-type(1)').get('href')
 
         # 비용 추출
-        try:
-            cost = item.find_element(By.XPATH, 'td[2]/div/p[2]/span[2]').text
-        except:
-            cost = item.find_element(By.XPATH, 'td[2]/div/p/span[2]').text
-        
-        # 이미지 링크 추출
-        try:
-            img_link = item.find_element(By.XPATH, 'td[1]/div/div[1]/a/img').get_attribute('src')
+        cost_tag = item.select_one('td:nth-of-type(2) > div > p:nth-of-type(2) > span:nth-of-type(2)')
+        if not cost_tag:
+            cost_tag = item.select_one('td:nth-of-type(2) > div > p > span:nth-of-type(2)')
+        cost = cost_tag.text if cost_tag else "비용 정보 없음"
 
-        except:
-            img_link = "이미지 없음"
+        # 이미지 링크 추출
+        img_tag = item.select_one('td:nth-of-type(1) > div > div:nth-of-type(1) > a > img')
+        img_link = img_tag.get('src') if img_tag else "이미지 없음"
 
         result.append([order_number, title, cost, item_link, img_link, invoice_number])
     print(result)
     return result
 
+
 #get_산거리스
 def get_buylist(driver, log, base_count):
-    elements = driver.find_elements(By.XPATH, '//*[@id="tp-bought-root"]/div/div/table')
+    invoice_driver = driver.find_elements(By.CLASS_NAME, 'bought-table-mod__table___AnaXt.bought-wrapper-mod__table___3xFFM')
     
     # 각 element에 대해 process_element 함수를 순차적으로 실행합니다.
     all_results = []
-    for i, element in enumerate(reversed(elements)):
+    for i, invoice_element in enumerate(reversed(invoice_driver)):
         log.clear()
         log.setText(f"현재까지 {base_count + i} 데이터 완료")
-        result = process_element(element, driver)
+
+        # WebElement의 HTML 콘텐츠를 문자열로 추출
+        element_html = invoice_element.get_attribute('outerHTML')
+
+        # 추출된 HTML을 process_element 함수에 전달
+        result = process_element(element_html, invoice_element, driver)
         all_results.extend(result)
 
-    #중간 저장 하려면 여기서 해야함
+    # 중간 저장 하려면 여기서 해야 함
     return all_results
+
 
 def get_buylist_next_page(driver):
     try:
@@ -374,6 +395,6 @@ def get_buylist_next_page(driver):
         next_page = driver.find_element(By.CLASS_NAME, 'pagination-next')
         next_page.click()
         is_end = False
-    custom_sleep(5,7)
+        custom_sleep(5,7)
     
     return is_end

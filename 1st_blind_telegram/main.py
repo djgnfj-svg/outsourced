@@ -23,32 +23,30 @@ class TelegramNotifier:
         await self.bot.send_message(self.chat_id, message)
 
 def custom_sleep():
-    time.sleep(random.uniform(2, 4))
+    time.sleep(random.uniform(2, 3))
 
-def initialize_webdriver():
+def get_secrets(name):
+    with open('secrets.json', 'r', encoding='utf-8') as f:
+        token = json.load(f)[name]
+    return token
+
+def initialize_webdriver(keyword):
     options = webdriver.ChromeOptions()
     options.add_experimental_option("excludeSwitches", ["enable-logging"])
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-dev-shm-usage')
     options.add_argument('--ignore-certificate-errors')
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36")
-    warnings.filterwarnings("ignore")
 
-    try:
-        service = Service(executable_path="./chromedriver.exe")
-        return webdriver.Chrome(service=service, options=options)
-    except Exception as e:
-        # print("chromedriver.exe 파일이 없습니다. 현재 디렉토리에 파일을 넣어주세요.")
-        # raise e
-        return webdriver.Chrome(options=options)
+    driver = webdriver.Chrome(options=options)
+    driver.get(f"https://www.teamblind.com/kr/search/{keyword}")
+    driver.maximize_window()
+    return driver
     
-
 
 def extract_links(driver, old_links):
     new_links = []
     try:
-        driver.refresh()
-        custom_sleep()
         driver.find_element(By.CSS_SELECTOR, "div.sort > span > a").click()
         custom_sleep()
 
@@ -72,9 +70,6 @@ def extract_links(driver, old_links):
 def init_old_links(driver):
     old_list = []
     try:
-        driver.refresh()
-        custom_sleep()
-
         driver.find_element(By.CSS_SELECTOR, "div.sort > span > a").click()
         custom_sleep()
 
@@ -94,19 +89,12 @@ def init_old_links(driver):
         print("해당 링크가 수정되어서 가져올 수 없습니다 다음으로 넘어갑니다.")
     return old_list
 
-
-def get_secrets(name):
-    with open('secrets.json', 'r', encoding='utf-8') as f:
-        token = json.load(f)[name]
-    return token
-
 # 메인 로직 실행 함수
 def main():
-    # 크롤링 주기 시간 (ex crolling_time = 10 -> 10초마다 새로운 글이 있는지 확인합니다.)
-    crolling_time = 10
+    crolling_time = 5
 
     # 반복 주기
-    again_count = 500
+    again_count = 1000
 
     token = get_secrets("TOKEN")
     keyword = get_secrets("KEYWORD")
@@ -118,7 +106,7 @@ def main():
     driver = initialize_webdriver()
     driver.get("https://www.teamblind.com/kr/search/{}".format(keyword))
     driver.maximize_window()
-    time.sleep(10)
+    time.sleep(5)
 
 
     old_links = init_old_links(driver)
@@ -126,7 +114,6 @@ def main():
     link_open = True
     while True:
         try :
-
             for _ in range(again_count):
                 new_links = extract_links(driver, old_links)
                 if new_links == [] and link_open:
@@ -139,24 +126,16 @@ def main():
                         link_open = True
                 old_links.extend(new_links)
                 time.sleep(crolling_time)
-            # CPU 정리를 위한 시간
-            time.sleep(20)
             driver.close()
             driver.quit( )
             time.sleep(20)
-            driver = initialize_webdriver()
-            driver.get("https://www.teamblind.com/kr/search/{}".format(keyword))
-            driver.maximize_window()
-                
-
-            # 기기의 메모리를 위해 30초간 휴식합니다.
+            driver = initialize_webdriver(keyword)
         except Exception as e:
-            print("해당 링크가 수정되어서 가져올 수 없습니다 다음으로 넘어갑니다.")
+            print(e)
             driver.close()
             driver.quit( )
             time.sleep(20)
             driver = initialize_webdriver()
-            driver.get("https://www.teamblind.com/kr/search/{}".format(keyword))
-            driver.maximize_window()
+
 if __name__ == "__main__":
     main()

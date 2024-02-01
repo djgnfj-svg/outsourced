@@ -11,3 +11,5 @@ __pycache__/
 */*.zip
 */*.spec
 */*.xlsx
+
+*/test_bot/

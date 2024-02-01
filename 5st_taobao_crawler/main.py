@@ -1,4 +1,5 @@
 import time
+import debugpy
 
 from datetime import datetime, timedelta
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
@@ -74,6 +75,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         current_year = QDate.currentDate().year()
         self.startdate.setDate(QDate(current_year, 1, 1))
         self.startdate.setMaximumDate(QDate.currentDate())
+        
         self.enddate.setDate(QDate.currentDate())
         self.enddate.setMaximumDate(QDate.currentDate())
         self.order_type_comboBox.addItems(["전체", "항공권 주문", "디지털 주문", "제품저정관리명령", "온라인 게임 주문", "호텔 주문", "보험 주문", "기업 구매 주문"])
@@ -113,7 +115,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.movie.stop()
             raise SessionNotCreatedException
         except KeyError:
-
             self.show_log_labal.setStyleSheet("font-size: 20px; color: red;")
             self.show_log_labal.setText("user.json 파일설정이 잘못되었습니다. \nuser.json 파일 확인 후 다시 실행시켜 주세요.")
             self.excel_save_btn.setEnabled(False)
@@ -129,14 +130,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             raise
 
     def _set_driver_login(self):
-        self.driver, is_robot = driver_login(self.driver)
+        self.driver, is_robot = driver_login(self.driver, self._set_labal)
         if is_robot:
             self._set_labal("로봇 인증이 실행되었습니다. 크롬과, 프로그램을 종료해주세요 \
                             \n기존 크롬으로 로그인 이후 다시 실행해주세요.", "red")
             self.excel_save_btn.setEnabled(False)
             self.search_btn.setEnabled(False)
             self.movie.stop()
-            raise 
+            raise InvalidArgumentException
         else :
             self.search_btn.setEnabled(True)
 
@@ -157,20 +158,20 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         
         return search_taobao(self.driver, product_name, seller_name, start_date, end_date,
                     order_type, trans_status, review_status, after_sale_service)
-        
+
 
     def start_search(self):
         self._set_labal("검색을 시작합니다.", "blue")
         self.loding_label.show()
-        self.search_btn.setText("검색중")
         self.search_btn.setEnabled(False)
+        self.search_btn.setText("검색중")
 
         # TODO : start했는데 버그가 생기면 raice로 특정 에러 뱉고 그거 받으면 오류 뱉고 끝내기
         self.search_task = SearchTask(self)
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)
 
-    def perform_search(self):       
+    def perform_search(self):
         self._set_labal("크롬을 실행합니다. 로딩이 끝날때 까지 기다려 주세요.", "blue")
         self._set_driver_init()       
 
@@ -196,7 +197,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if get_buylist_next_page(self.driver):
                 print("다음페이지가 없습니다.")
                 break
-            base_count += len(self.result)
+            base_count += len(new_buylist)
 
         self.is_finished = True
         return []
