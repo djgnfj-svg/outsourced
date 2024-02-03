@@ -124,6 +124,7 @@ def main(driver: webdriver.Chrome, count: int):
             sales_volume_30_days = 0
             transaction_volume_30_days = 0
             driver.close()
+            _custom_sleep()
             result.append([number,
                             quick_delivery,
                             is_storage,
@@ -175,7 +176,7 @@ def main(driver: webdriver.Chrome, count: int):
             sales_volume_30_days += sales_int
             transaction_volume_30_days += 1
 
-            if j % 13 == 0:
+            if j % 20 == 0:
                 driver.execute_script('arguments[0].scrollTop = arguments[0].scrollHeight', body)
                 time.sleep(1)
 
