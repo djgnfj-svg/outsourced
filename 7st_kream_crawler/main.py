@@ -3,6 +3,7 @@ import random
 import json
 import openpyxl
 import os
+import re
 
 from datetime import datetime, timedelta
 
@@ -73,11 +74,11 @@ def main(driver: webdriver.Chrome, count: int):
         # 상품명
         title = temp.find_element(By.CLASS_NAME, 'name').text
         # 관심상품
-        wish = temp.find_element(By.CLASS_NAME, "wish_figure").text
+        wish = temp.find_element(By.CLASS_NAME, "wish_figure").text.replace(',', '')
+        wish = int(wish) if wish != '' else 0
         # 스타일
-        style = temp.find_element(By.CLASS_NAME, "review_figure").text
-
-
+        style = temp.find_element(By.CLASS_NAME, "review_figure").text.replace(',', '')
+        style = int(style) if style != '' else 0
         # 포커스 이동
         driver.execute_script(f"window.open('{product_url}');")
         _custom_sleep()
@@ -105,17 +106,24 @@ def main(driver: webdriver.Chrome, count: int):
             is_storage = '보관불가능'
 
         # 최근거래가
-        recent_deal_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count}]/div/dl/div[1]/div[2]/div[1]/span[1]').text
+        recent_deal_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count}]/div/dl/div[1]/div[2]/div[1]/span[1]').text.replace(',', '')
+        recent_deal_price = int(recent_deal_price) if recent_deal_price != '' and recent_deal_price != '-' else 0
         # 즉시구매가
-        buy_now_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count + 1}]/div/button[1]/div/span[1]/em').text
+        buy_now_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count + 1}]/div/button[1]/div/span[1]/em').text.replace(',', '')
+        buy_now_price = int(buy_now_price) if buy_now_price != '' and buy_now_price != '-' else 0
         # 즉시 판매가
-        sell_now_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count + 1}]/div/button[2]/div/span[1]/em').text
+        sell_now_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count + 1}]/div/button[2]/div/span[1]/em').text.replace(',', '')
+        sell_now_price = int(sell_now_price) if sell_now_price != '' and sell_now_price != '-' else 0
         # 발매가
-        release_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count}]/div/dl/div[2]/div[2]').text
+        release_price = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count}]/div/dl/div[2]/div[2]').text.replace(',', '')
+        match = re.search(r'\((.*?)\)', release_price)
+        if match:
+            release_price = match.group(1).replace("약 ", "")
+        release_price = re.sub(r'[^0-9]', '', release_price)
+        release_price = int(release_price) if release_price != '' else 0
 
 
         # 클릭
-        print(product_url)
         try:
             driver.find_element(By.CLASS_NAME, 'btn.outlinegrey.full.medium').click()
         except (NoSuchElementException, ElementNotInteractableException):
@@ -199,16 +207,16 @@ def main(driver: webdriver.Chrome, count: int):
                        product_url,
                        title, 
                        model_number, 
-                       recent_deal_price, 
-                       buy_now_price, 
-                       sell_now_price, 
-                       release_price,
-                       sales_volume_7_days, 
-                       transaction_volume_7_days,
-                       sales_volume_30_days,
+                        recent_deal_price,
+                        buy_now_price,
+                        sell_now_price,
+                        release_price,
+                        sales_volume_7_days,
+                        transaction_volume_7_days,
+                        sales_volume_30_days,
                         transaction_volume_30_days,
-                       wish, 
-                       style
+                        wish,
+                        style
                        ])
         _custom_sleep()
         driver.switch_to.window(driver.window_handles[0])
@@ -246,15 +254,22 @@ def _style_excel(ws):
         for cell in row:
             cell.alignment = openpyxl.styles.Alignment(horizontal="center", vertical="center")
             
-    for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
-        for cell in row:
-            cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
 
     # E 열에 하이퍼링크 추가
     for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=5, max_col=5):
         for cell in row:
             cell.hyperlink = cell.value
             cell.style = "Hyperlink"
+
+    # G부터 모두 숫자로 변경
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=7, max_col=15):
+        for cell in row:
+            cell.number_format = '#,##0'
+    # 테두리 추가
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
+        for cell in row:
+            cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
+
     # 정렬가능한 표로 만들기
     ws.auto_filter.ref = ws.dimensions
     ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])

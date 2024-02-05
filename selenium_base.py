@@ -34,6 +34,15 @@ def _get_secrets(name):
         token = json.load(f)[name]
     return token
 
+# 엑셀저장
+import openpyxl
+def _save_excel(result):
+    wb = openpyxl.Workbook()
+    sheet = wb.active
+    sheet.append(['브랜드', '상품명', '빠른배송', '관심상품', '상품URL'])
+    for r in result:
+        sheet.append(r)
+    wb.save('result.xlsx')
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole selenium_base.py

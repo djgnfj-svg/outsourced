@@ -37,8 +37,10 @@ def _driver_login(driver : webdriver.Chrome):
 
 def main(driver: webdriver.Chrome, URL):
     driver.get(URL)
-    WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, '//*[@id="prdReview"]/div/p[2]/span/a[1]')))
-    review_link = driver.find_element(By.XPATH, '//*[@id="prdReview"]/div/p[2]/span/a[1]').get_attribute('href')
+    try :
+        review_link = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.XPATH, '//*[@id="prdReview"]/div/p[3]/span/a[1]'))).get_attribute('href')
+    except:
+        review_link = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.XPATH, '//*[@id="prdReview"]/div/p[2]/span/a[1]'))).get_attribute('href')
     driver.get(review_link)
     _custom_sleep()
     try:
@@ -73,7 +75,7 @@ def main(driver: webdriver.Chrome, URL):
 
 
 if __name__ == "__main__":
-    URL = 'https://altafit.co.kr/product/detail.html?product_no=13'
+    URL = 'https://altafit.co.kr/product/detail.html?product_no=15'
     driver = _driver_init()
     #driver = _driver_login(driver)
     main(driver, URL)
