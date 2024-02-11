@@ -17,7 +17,7 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QHeaderView, QLabel,
     QMainWindow, QPlainTextEdit, QPushButton, QSizePolicy,
-    QTableView, QTextEdit, QWidget)
+    QTableWidget, QTableWidgetItem, QTextEdit, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -38,10 +38,6 @@ class Ui_MainWindow(object):
         font.setFamilies([u"\uad74\ub9bc"])
         font.setPointSize(12)
         self.url_textedit.setFont(font)
-        self.log_tabelview = QTableView(self.centralwidget)
-        self.log_tabelview.setObjectName(u"log_tabelview")
-        self.log_tabelview.setGeometry(QRect(-10, 100, 761, 241))
-        self.log_tabelview.horizontalHeader().setCascadingSectionResizes(False)
         self.log_textedit = QTextEdit(self.centralwidget)
         self.log_textedit.setObjectName(u"log_textedit")
         self.log_textedit.setGeometry(QRect(10, 360, 621, 221))
@@ -89,6 +85,18 @@ class Ui_MainWindow(object):
         self.target_combox.setEditable(False)
         self.target_combox.setIconSize(QSize(48, 48))
         self.target_combox.setDuplicatesEnabled(False)
+        self.log_tableview = QTableWidget(self.centralwidget)
+        self.log_tableview.setObjectName(u"log_tableview")
+        self.log_tableview.setGeometry(QRect(10, 100, 761, 241))
+        self.log_tableview.setRowCount(0)
+        self.log_tableview.setColumnCount(0)
+        self.log_tableview.horizontalHeader().setCascadingSectionResizes(False)
+        self.log_tableview.horizontalHeader().setProperty("showSortIndicator", False)
+        self.log_tableview.horizontalHeader().setStretchLastSection(True)
+        self.log_tableview.verticalHeader().setVisible(False)
+        self.log_tableview.verticalHeader().setCascadingSectionResizes(False)
+        self.log_tableview.verticalHeader().setProperty("showSortIndicator", False)
+        self.log_tableview.verticalHeader().setStretchLastSection(False)
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)

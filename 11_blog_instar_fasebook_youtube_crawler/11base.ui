@@ -52,19 +52,6 @@
      <string/>
     </property>
    </widget>
-   <widget class="QTableView" name="log_tabelview">
-    <property name="geometry">
-     <rect>
-      <x>-10</x>
-      <y>100</y>
-      <width>761</width>
-      <height>241</height>
-     </rect>
-    </property>
-    <attribute name="horizontalHeaderCascadingSectionResizes">
-     <bool>false</bool>
-    </attribute>
-   </widget>
    <widget class="QTextEdit" name="log_textedit">
     <property name="geometry">
      <rect>
@@ -212,6 +199,43 @@
        <normaloff>assets/youtube.png</normaloff>assets/youtube.png</iconset>
      </property>
     </item>
+   </widget>
+   <widget class="QTableWidget" name="log_tableview">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>100</y>
+      <width>761</width>
+      <height>241</height>
+     </rect>
+    </property>
+    <property name="rowCount">
+     <number>0</number>
+    </property>
+    <property name="columnCount">
+     <number>0</number>
+    </property>
+    <attribute name="horizontalHeaderCascadingSectionResizes">
+     <bool>false</bool>
+    </attribute>
+    <attribute name="horizontalHeaderShowSortIndicator" stdset="0">
+     <bool>false</bool>
+    </attribute>
+    <attribute name="horizontalHeaderStretchLastSection">
+     <bool>true</bool>
+    </attribute>
+    <attribute name="verticalHeaderVisible">
+     <bool>false</bool>
+    </attribute>
+    <attribute name="verticalHeaderCascadingSectionResizes">
+     <bool>false</bool>
+    </attribute>
+    <attribute name="verticalHeaderShowSortIndicator" stdset="0">
+     <bool>false</bool>
+    </attribute>
+    <attribute name="verticalHeaderStretchLastSection">
+     <bool>false</bool>
+    </attribute>
    </widget>
   </widget>
  </widget>
