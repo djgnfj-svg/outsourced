@@ -23,7 +23,7 @@ class SearchTask(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
-        # debugpy.debug_this_thread()
+        debugpy.debug_this_thread()
         self.main_window.is_finished = True
         self.main_window._set_log_message("검색을 시작합니다.", "blue")
         index = self.main_window.target_combox.currentIndex()
@@ -34,10 +34,11 @@ class SearchTask(QRunnable):
         # blog_url1 = "https://blog.naver.com/mango456"
 
 
-        you_url1 = "https://www.youtube.com/@GoeEduNews"
-        you_url2 = "https://www.youtube.com/@Go3EduNews"
+        # you_url1 = "https://www.youtube.com/@GoeEduNews"
+        you_url1 = "https://www.youtube.com/@ParkRiverMountain"
+        # you_url1 = "https://www.youtube.com/@Go3EduNews"
         fase_url = "https://www.facebook.com/kgedu1"
         ins_url = "https://www.instagram.com/gyeonggiedu_official"
 
-        result = serach_main(self.main_window, index, blog_url1)
+        result = serach_main(self.main_window, index, you_url1)
         self.signals.finished.emit(result)

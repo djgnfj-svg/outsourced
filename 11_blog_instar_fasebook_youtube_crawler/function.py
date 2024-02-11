@@ -7,9 +7,10 @@ from selenium.common.exceptions import NoSuchElementException
 from PySide6.QtWidgets import QTableWidgetItem
 
 from naver_blog import naver_blog
+from youtube import youtube
+
 
 #1.인스타 2.페북 3.블로그 4.유튜브
-
 def _url_validation(url, index):
     if index == 1:
         if url.find("instagram.com") == -1:
@@ -47,14 +48,15 @@ def serach_main(main_window, target_index, url):
         return []
     rtn = []
     driver = _drvier_init()
+    #1.인스타 2.페북 3.블로그 컷 4.유튜브
     if target_index == 1:
         pass
     elif target_index == 2:
         pass
     elif target_index == 3:
-        naver_blog(driver, main_window, url)
+        rtn = naver_blog(driver, main_window, url)
     elif target_index == 4:
-        pass
+        rtn = youtube(driver, main_window, url)
     driver.quit()
     main_window._set_log_message("검색이 완료되었습니다.", "green")
     time.sleep(1)
