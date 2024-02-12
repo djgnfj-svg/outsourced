@@ -8,14 +8,20 @@ from util import _custom_sleep
 def naver_blog(driver, main_window, url):
     # url에서 블로그 ID 가져오기
     id = url.split("/")[-1]
-    driver.get(f"https://blog.naver.com/PostList.naver?blogId={id}")
+    driver.get(f"https://blog.naver.com/PostList.naver?blogId={id}")    
     _custom_sleep()
-    driver.find_element(By.ID, 'toplistSpanBlind').click()
+    is_open = driver.find_element(By.ID, 'toplistSpanBlind').text # <- 가끔 열린상태로 열릴때가 있음 그거에 대한 예외처리 필요
+    if is_open == "목록열기":
+        driver.find_element(By.ID, 'toplistSpanBlind').click()
+    else:
+        pass
     temp = driver.find_element(By.CLASS_NAME, 'wrap_ctrl._listbtn')
     temp.find_element(By.CLASS_NAME, 'aline').click()
     _custom_sleep(1,2)
     temp.find_element(By.XPATH, "//*[@data-value='30']").click()
-    # # 블로그 글 리스트 가져오기
+    _custom_sleep(2,3)
+
+    
     rtn = []
     page = 1
     log_index = 0
@@ -34,23 +40,22 @@ def naver_blog(driver, main_window, url):
             try :
                 comment_count = driver.find_element(By.ID, 'commentCount').text
             except NoSuchElementException:
-                comment_count = 0
+                comment_count = '0'
             #공감 카운트
             try :
-                sympathy_count = driver.find_element(By.CLASS_NAME, 'u_cnt._count').text
-            except NoSuchElementException:
-                sympathy_count = 0
+                sympathy_count = driver.find_elements(By.CLASS_NAME, 'u_cnt._count')[3].text
+            except :
+                sympathy_count = '0'
 
             driver.close()
             driver.switch_to.window(driver.window_handles[0])
 
-            rtn.append([log_index, upload_date, title, content, sympathy_count, comment_count, post_url])
+            rtn.append([log_index+1, upload_date, title, content, sympathy_count, comment_count, post_url])
             
             main_window.log_tableview.setRowCount(len(rtn))
             for j in range(7):
                 main_window.log_tableview.setItem(log_index, j, QTableWidgetItem(str(rtn[log_index][j])))
             log_index += 1
-        # 페이지 이동
         try:
             next_page = driver.find_element(By.CSS_SELECTOR, f".page.pcol2._goPageTop._param\\({page+1}\\)")
             next_page.click()

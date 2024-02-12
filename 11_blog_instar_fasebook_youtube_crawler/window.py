@@ -30,14 +30,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.url_btn.setEnabled(False)
         self.log_tableview.setEnabled(False)
         self.log_textedit.setEnabled(False)
-        # self.excel_save_btn.setEnabled(False)
-        # self.filename_label.setEnabled(False)
-        # self.file_textedit.setEnabled(False)
+        self.excel_save_btn.setEnabled(False)
+        self.filename_label.setEnabled(False)
+        self.file_textedit.setEnabled(False)
         
-        self.excel_save_btn.setEnabled(True)
-        self.filename_label.setEnabled(True)
-        self.file_textedit.setEnabled(True)
-
         self.target_combox.currentIndexChanged.connect(self._update_tableview)
         self.url_btn.clicked.connect(self.start_search)
         self.excel_save_btn.clicked.connect(self.start_save)
@@ -79,9 +75,20 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def update_ui(self, result):
         if self.is_finished:
             pass
-        self.url_btn.setEnabled(True)
-        self.url_textedit.setEnabled(True)
-        self.target_combox.setEnabled(True)
+
+        if result == []:
+            self._set_log_message("검색 결과가 없습니다.", "red")
+            return
+        else:
+            self.result = result
+            self.url_btn.setEnabled(True)
+            self.url_textedit.setEnabled(True)
+            self.target_combox.setEnabled(True)
+            self.excel_save_btn.setEnabled(True)
+            self.filename_label.setEnabled(True)
+
+    def update_save_ui(self, result):
+        self.file_textedit.setEnabled(True)
         self.excel_save_btn.setEnabled(True)
         self.filename_label.setEnabled(True)
 
@@ -94,20 +101,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.excel_save_btn.setEnabled(False)
         self.filename_label.setEnabled(False)
 
-        self.result = [
-            [1, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [2, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [3, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [4, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [5, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [6, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [7, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [8, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [9, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-            [10, "2021-08-10", "콘텐츠 유형", "내용", 100, "https://www.naver.com"],
-        ]
         self.save_task = SaveTask(self, self.file_textedit.toPlainText(), self.result, self.target_combox.currentIndex())
-        self.save_task.signals.finished.connect(self.update_ui)
+        self.save_task.signals.finished.connect(self.update_save_ui)
         self.thread_pool.start(self.save_task)
 
     def start_search(self):
