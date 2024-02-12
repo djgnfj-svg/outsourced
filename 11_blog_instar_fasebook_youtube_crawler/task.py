@@ -40,5 +40,6 @@ class SearchTask(QRunnable):
         fase_url = "https://www.facebook.com/kgedu1"
         ins_url = "https://www.instagram.com/gyeonggiedu_official"
 
-        result = serach_main(self.main_window, index, you_url1)
+        result = serach_main(self.main_window, index, fase_url)
         self.signals.finished.emit(result)
+        

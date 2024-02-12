@@ -5,6 +5,8 @@ from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
 
 from PySide6.QtWidgets import QTableWidgetItem
+from fasebook import fasebook
+from instagram import instagram
 
 from naver_blog import naver_blog
 from youtube import youtube
@@ -50,8 +52,10 @@ def serach_main(main_window, target_index, url):
     driver = _drvier_init()
     #1.인스타 2.페북 3.블로그 컷 4.유튜브
     if target_index == 1:
+        rtn = instagram(driver, main_window, url)
         pass
     elif target_index == 2:
+        rtn = fasebook(driver, main_window, url)
         pass
     elif target_index == 3:
         rtn = naver_blog(driver, main_window, url)

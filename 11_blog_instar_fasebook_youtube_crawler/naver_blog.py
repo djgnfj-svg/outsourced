@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 
 from util import _custom_sleep
 
-
+#TODO : 3시간 2시간 일경우 투데이에서 뺴야함
 def naver_blog(driver, main_window, url):
     # url에서 블로그 ID 가져오기
     id = url.split("/")[-1]

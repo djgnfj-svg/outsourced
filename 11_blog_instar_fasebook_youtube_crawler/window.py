@@ -52,9 +52,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.url_textedit.setEnabled(True)
         self.url_btn.setEnabled(True)
         self.log_tableview.setColumnWidth(0, 10)
-        if index == 1 or index == 2:
+        if index == 1:
             self.log_tableview.setColumnCount(8)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "제목", "내용", "좋아요수", "댓글수", "URL"])
+        elif index == 2:
+            self.log_tableview.setColumnCount(7)
+            self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
+
         elif index == 3:
             self.log_tableview.setColumnCount(7)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "제목", "내용", "공감수", "댓글수", "URL"])
