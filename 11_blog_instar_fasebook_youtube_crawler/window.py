@@ -29,7 +29,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.url_textedit.setEnabled(False)
         self.url_btn.setEnabled(False)
         self.log_tableview.setEnabled(False)
-        self.log_textedit.setEnabled(False)
+        self.log_textedit.setEnabled(True)
         self.excel_save_btn.setEnabled(False)
         self.filename_label.setEnabled(False)
         self.file_textedit.setEnabled(False)
@@ -73,9 +73,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.log_textedit.append(text)
 
     def update_ui(self, result):
-        if self.is_finished:
-            pass
-
         if result == []:
             self._set_log_message("검색 결과가 없습니다.", "red")
             return
@@ -85,6 +82,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.url_textedit.setEnabled(True)
             self.target_combox.setEnabled(True)
             self.excel_save_btn.setEnabled(True)
+            self.file_textedit.setEnabled(True)
             self.filename_label.setEnabled(True)
 
     def update_save_ui(self, result):
