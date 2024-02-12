@@ -1,4 +1,5 @@
 from PySide6.QtCore import QRunnable, QObject, Signal
+from excel_save import save_excel
 
 from function import serach_main
 
@@ -8,18 +9,24 @@ class WorkerSignals(QObject):
     finished = Signal(list)
 
 class SaveTask(QRunnable):
-    def __init__(self, main_window):
+    def __init__(self, main_window, filename, result, target):
         super().__init__()
         self.main_window = main_window
+        self.filename = filename
+        self.result = result
+        self.target = target
         self.signals = WorkerSignals()
 
     def run(self):
+        # debugpy.debug_this_thread()
+        save_excel(self.filename, self.result, self.target)
         pass
 
 class SearchTask(QRunnable):
-    def __init__(self, main_window):
+    def __init__(self, main_window, url):
         super().__init__()
         self.main_window = main_window
+        self.url = url
         self.signals = WorkerSignals()
 
     def run(self):
@@ -40,6 +47,7 @@ class SearchTask(QRunnable):
         fase_url = "https://www.facebook.com/kgedu1"
         ins_url = "https://www.instagram.com/gyeonggiedu_official"
 
-        result = serach_main(self.main_window, index, ins_url)
+        result = serach_main(self.main_window, index, self.url)
         self.signals.finished.emit(result)
+        return result
         
