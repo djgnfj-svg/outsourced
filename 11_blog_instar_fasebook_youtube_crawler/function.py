@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 from fasebook import fasebook
 from instagram import instagram
 
-from naver_blog import naver_blog
+from naverblog import naver_blog
 from youtube import youtube
 
 

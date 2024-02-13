@@ -60,7 +60,7 @@ def subtract_from_current_date(input_value):
     else:
         return "입력 형식이 올바르지 않습니다."
 
-    return corrected_date.strftime('%Y년 %m월 %d일')
+    return corrected_date.strftime('%Y. %m. %d.')
 # TODO : 날짜 3일 2일 이면 투데이에서 뺴야함
 def fasebook(driver, main_window, url):
     driver.get(url)

@@ -51,7 +51,7 @@ def subtract_hours_from_current_date_only(input_value):
             # 입력 형식이 올바르지 않은 경우
             return "입력 형식이 올바르지 않습니다."
 
-    return corrected_date.strftime('%Y년 %m월 %d일')
+    return corrected_date.strftime('%Y. %m. %d.')
 
 #TODO : N분전 도 있기는 한데... 일단 보류
 def naver_blog(driver, main_window, url):

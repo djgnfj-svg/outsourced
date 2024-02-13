@@ -1,5 +1,7 @@
 '''
 pyside6-uic 11base.ui -o ui.py
+
+pyinstaller --onefile  --add-data "assets;assets" main.py
 '''
 
 # import debugpy
@@ -84,10 +86,22 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.instar_pw.show()
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
         elif index == 2:
+            self.instar_pw_label.hide()
+            self.instar_id_label.hide()
+            self.instar_id.hide()
+            self.instar_pw.hide()
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
         elif index == 3:
+            self.instar_pw_label.hide()
+            self.instar_id_label.hide()
+            self.instar_id.hide()
+            self.instar_pw.hide()
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "제목", "내용", "공감수", "댓글수", "URL"])
         elif index == 4:
+            self.instar_pw_label.hide()
+            self.instar_id_label.hide()
+            self.instar_id.hide()
+            self.instar_pw.hide()
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "제목", "내용", "조회수", "댓글수", "URL"])
 
 
@@ -153,8 +167,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.url_btn.setEnabled(False)
         self.url_textedit.setEnabled(False)
         self.target_combox.setEnabled(False)
-        self.instarg_id.setEnabled(False)
-        self.instarg_pw.setEnabled(False)
+        self.instar_id.setEnabled(False)
+        self.instar_pw.setEnabled(False)
         
         self.search_task = SearchTask(self, self.url_textedit.text())
         self.search_task.signals.finished.connect(self.update_ui)

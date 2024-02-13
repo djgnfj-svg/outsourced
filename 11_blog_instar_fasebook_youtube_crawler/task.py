@@ -19,7 +19,6 @@ class SaveTask(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
-        debugpy.debug_this_thread()
         result = save_excel(self.filename, self.result, self.target)
         self.signals.save_finished.emit(result)
         return result
@@ -32,7 +31,6 @@ class SearchTask(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
-        debugpy.debug_this_thread()
         self.main_window.is_finished = True
         self.main_window._set_log_message("검색을 시작합니다.", "blue")
         index = self.main_window.target_combox.currentIndex()

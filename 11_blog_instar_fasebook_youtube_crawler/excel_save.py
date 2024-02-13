@@ -27,12 +27,12 @@ def style_excel(ws, target):
     
     # 하이퍼링크 추가
     if target == 1 or target == 2:
-        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=7, max_col=7):
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=8, max_col=8):
             for cell in row:
                 cell.hyperlink = cell.value
                 cell.style = "Hyperlink"
     else:
-        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=6, max_col=6):
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=7, max_col=7):
             for cell in row:
                 cell.hyperlink = cell.value
                 cell.style = "Hyperlink"
