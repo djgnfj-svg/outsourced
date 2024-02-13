@@ -5,7 +5,62 @@ from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
 from PySide6.QtWidgets import QTableWidgetItem
 
+from datetime import datetime, timedelta
+import re
+def convert_to_year(input_date):
+    current_time = datetime.now()
+    # "X시간" 형태 처리
+    hours_ago_match = re.search(r'(\d+)시간', input_date)
+    
+    if hours_ago_match:
+        hours_ago = int(hours_ago_match.group(1))
+        corrected_date = current_time - timedelta(hours=hours_ago)
+    else:
+        # "YYYY년 MM월 DD일" 형태 처리
+        try:
+            corrected_date = datetime.strptime(input_date, '%Y년 %m월 %d일')
+        except ValueError:
+            # "M월 D일 오전/오후 H:MM" 형태 처리
+            try:
+                corrected_date = datetime.strptime(f"{current_time.year}년 {input_date}", '%Y년 %m월 %d일 %p %I:%M')
+            except ValueError:
+                # "D일" 형태 처리
+                try:
+                    corrected_date = datetime.strptime(f"{current_time.year}년 {current_time.month}월 {input_date}", '%Y년 %m월 %d일')
+                except ValueError:
+                    return None  # 입력 형식 오류 시 None 반환
 
+    return corrected_date.year
+
+def compare_year(input_date, target_year):
+    input_year = convert_to_year(input_date)
+    
+    if input_year is None:
+        return "입력 형식이 올바르지 않습니다."
+    
+    if input_year == target_year:
+        return 1  # 입력받은 데이터의 년도가 target_year와 같음
+    elif input_year < target_year:
+        return 2  # 입력받은 데이터의 년도가 target_year보다 작음
+    else:
+        return 3  # 입력받은 데이터의 년도가 target_year보다 큼
+def subtract_from_current_date(input_value):
+    current_time = datetime.now()
+    # "X시간" 형태 처리
+    hours_match = re.search(r'(\d+)시간', input_value)
+    # "X일" 형태 처리
+    days_match = re.search(r'(\d+)일', input_value)
+    
+    if hours_match:
+        hours = int(hours_match.group(1))
+        corrected_date = current_time - timedelta(hours=hours)
+    elif days_match:
+        days = int(days_match.group(1))
+        corrected_date = current_time - timedelta(days=days)
+    else:
+        return "입력 형식이 올바르지 않습니다."
+
+    return corrected_date.strftime('%Y년 %m월 %d일')
 # TODO : 날짜 3일 2일 이면 투데이에서 뺴야함
 def fasebook(driver, main_window, url):
     driver.get(url)
@@ -35,6 +90,15 @@ def fasebook(driver, main_window, url):
             content_type = '사진'
             
         updated_date = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[2]/div/div[2]/div/div[2]/span/span/span[2]/span/a/span').text
+        if compare_year(updated_date, int(main_window.year_combo.currentText())) == 2:
+            driver.execute_script("arguments[0].scrollIntoView();", post)
+            _custom_sleep()
+            return rtn
+        elif compare_year(updated_date, int(main_window.year_combo.currentText())) == 3:
+            log_index += 1
+            _custom_sleep()
+            continue
+
         post_url = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[2]/div/div[2]/div/div[2]/span/span/span[2]/span/a').get_attribute('href')
         
         content_area = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[3]/div[1]/div')
@@ -53,12 +117,9 @@ def fasebook(driver, main_window, url):
             content = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[3]/div[1]/div/div/div').text
         except NoSuchElementException:
             content = ""
+        updated_date = subtract_from_current_date(updated_date)
         rtn.append([log_index+1, updated_date, content_type, content, like_count, comment_count, post_url])
         main_window.log_tableview.setRowCount(len(rtn))
         for j in range(7):
             main_window.log_tableview.setItem(log_index, j, QTableWidgetItem(str(rtn[log_index][j])))
-        
-        if log_index > 3:
-            break
         log_index += 1
-    return rtn

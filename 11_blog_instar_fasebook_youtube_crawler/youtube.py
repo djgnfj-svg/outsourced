@@ -47,8 +47,6 @@ def youtube(driver, main_window, url):
     is_mute = False
     while True:
         video_list = driver.find_elements(By.XPATH, '//*[@id="contents"]/ytd-rich-item-renderer')[last:]
-        if len(video_list) == 0:
-            break
         for i, video in enumerate(video_list):
             title = video.find_element(By.ID, "video-title-link").text
             link = video.find_element(By.ID, "video-title-link").get_attribute('href')
