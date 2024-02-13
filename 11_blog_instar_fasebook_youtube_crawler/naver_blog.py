@@ -36,16 +36,20 @@ def compare_year(input_date, target_year):
         return 3  # 입력받은 데이터의 년도가 target_year보다 큼
 
 def subtract_hours_from_current_date_only(input_value):
-    # 현재 시간을 구함
     current_time = datetime.now()
     # "X시간 전" 형식의 입력 처리
-    match = re.search(r'(\d+)시간 전', input_value)
+    hours_ago_match = re.search(r'(\d+)시간 전', input_value)
     
-    if match:
-        hours = int(match.group(1))
+    if hours_ago_match:
+        hours = int(hours_ago_match.group(1))
         corrected_date = current_time - timedelta(hours=hours)
     else:
-        return "입력 형식이 올바르지 않습니다."
+        # "YYYY. MM. DD. HH:MM" 형식의 입력 처리
+        try:
+            corrected_date = datetime.strptime(input_value, '%Y. %m. %d. %H:%M')
+        except ValueError:
+            # 입력 형식이 올바르지 않은 경우
+            return "입력 형식이 올바르지 않습니다."
 
     return corrected_date.strftime('%Y년 %m월 %d일')
 
@@ -96,6 +100,8 @@ def naver_blog(driver, main_window, url):
             try :
                 comment_count = driver.find_element(By.ID, 'commentCount').text
             except NoSuchElementException:
+                comment_count = '0'
+            if comment_count == '':
                 comment_count = '0'
             #공감 카운트
             try :

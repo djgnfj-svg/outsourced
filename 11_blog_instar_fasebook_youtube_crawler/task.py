@@ -7,6 +7,7 @@ import debugpy
 
 class WorkerSignals(QObject):
     finished = Signal(list)
+    save_finished = Signal(bool)
 
 class SaveTask(QRunnable):
     def __init__(self, main_window, filename, result, target):
@@ -18,10 +19,11 @@ class SaveTask(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
-        # debugpy.debug_this_thread()
-        save_excel(self.filename, self.result, self.target)
-        pass
-
+        debugpy.debug_this_thread()
+        result = save_excel(self.filename, self.result, self.target)
+        self.signals.save_finished.emit(result)
+        return result
+    
 class SearchTask(QRunnable):
     def __init__(self, main_window, url):
         super().__init__()
@@ -37,8 +39,7 @@ class SearchTask(QRunnable):
         #TODO : 추후 변경
         # url = self.main_window.url_textedit.toPlainText()
         blog_url1 = "https://blog.naver.com/go_edu"
-        # blog_url1 = "https://blog.naver.com/kikikata"
-        # blog_url1 = "https://blog.naver.com/mango456"
+        blog_url2 = "https://blog.naver.com/exideal"
 
 
         # you_url1 = "https://www.youtube.com/@GoeEduNews"

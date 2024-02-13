@@ -16,8 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QHeaderView, QLabel,
-    QMainWindow, QPlainTextEdit, QPushButton, QSizePolicy,
-    QTableWidget, QTableWidgetItem, QTextEdit, QWidget)
+    QLineEdit, QMainWindow, QPlainTextEdit, QPushButton,
+    QSizePolicy, QTableWidget, QTableWidgetItem, QTextEdit,
+    QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -33,7 +34,7 @@ class Ui_MainWindow(object):
         self.url_btn.setLayoutDirection(Qt.LeftToRight)
         self.url_textedit = QPlainTextEdit(self.centralwidget)
         self.url_textedit.setObjectName(u"url_textedit")
-        self.url_textedit.setGeometry(QRect(100, 20, 451, 61))
+        self.url_textedit.setGeometry(QRect(100, 20, 551, 31))
         font = QFont()
         font.setFamilies([u"\uad74\ub9bc"])
         font.setPointSize(11)
@@ -41,13 +42,15 @@ class Ui_MainWindow(object):
         self.log_textedit = QTextEdit(self.centralwidget)
         self.log_textedit.setObjectName(u"log_textedit")
         self.log_textedit.setGeometry(QRect(10, 360, 621, 221))
-        self.log_textedit.setReadOnly(True)
-        self.excel_save_btn = QPushButton(self.centralwidget)
-        self.excel_save_btn.setObjectName(u"excel_save_btn")
-        self.excel_save_btn.setGeometry(QRect(650, 420, 121, 111))
         font1 = QFont()
         font1.setFamilies([u"\uad74\ub9bc"])
         font1.setPointSize(14)
+        self.log_textedit.setFont(font1)
+        self.log_textedit.setReadOnly(True)
+        self.log_textedit.setCursorWidth(1)
+        self.excel_save_btn = QPushButton(self.centralwidget)
+        self.excel_save_btn.setObjectName(u"excel_save_btn")
+        self.excel_save_btn.setGeometry(QRect(650, 420, 121, 111))
         self.excel_save_btn.setFont(font1)
         self.excel_save_btn.setContextMenuPolicy(Qt.DefaultContextMenu)
         self.excel_save_btn.setLayoutDirection(Qt.RightToLeft)
@@ -106,11 +109,25 @@ class Ui_MainWindow(object):
         self.year_combo.addItem("")
         self.year_combo.addItem("")
         self.year_combo.setObjectName(u"year_combo")
-        self.year_combo.setGeometry(QRect(570, 60, 76, 22))
+        self.year_combo.setGeometry(QRect(180, 60, 76, 22))
         self.label = QLabel(self.centralwidget)
         self.label.setObjectName(u"label")
-        self.label.setGeometry(QRect(570, 30, 81, 21))
+        self.label.setGeometry(QRect(100, 60, 81, 21))
         self.label.setFont(font2)
+        self.label_3 = QLabel(self.centralwidget)
+        self.label_3.setObjectName(u"label_3")
+        self.label_3.setGeometry(QRect(270, 60, 31, 21))
+        self.label_3.setFont(font2)
+        self.lineEdit = QLineEdit(self.centralwidget)
+        self.lineEdit.setObjectName(u"lineEdit")
+        self.lineEdit.setGeometry(QRect(310, 60, 151, 21))
+        self.label_4 = QLabel(self.centralwidget)
+        self.label_4.setObjectName(u"label_4")
+        self.label_4.setGeometry(QRect(480, 60, 31, 21))
+        self.label_4.setFont(font2)
+        self.lineEdit_2 = QLineEdit(self.centralwidget)
+        self.lineEdit_2.setObjectName(u"lineEdit_2")
+        self.lineEdit_2.setGeometry(QRect(520, 60, 131, 21))
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
@@ -138,6 +155,8 @@ class Ui_MainWindow(object):
         self.year_combo.setItemText(5, QCoreApplication.translate("MainWindow", u"2019", None))
         self.year_combo.setItemText(6, QCoreApplication.translate("MainWindow", u"2018", None))
 
-        self.label.setText(QCoreApplication.translate("MainWindow", u"\ub144\ub3c4\uc120\ud0dd", None))
+        self.label.setText(QCoreApplication.translate("MainWindow", u"\uac80\uc0c9\ub144\ub3c4", None))
+        self.label_3.setText(QCoreApplication.translate("MainWindow", u"ID", None))
+        self.label_4.setText(QCoreApplication.translate("MainWindow", u"PW", None))
     # retranslateUi
 

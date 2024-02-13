@@ -42,29 +42,17 @@ def _drvier_init():
     return driver
 
 def serach_main(main_window, target_index, url):
-    '''
-    1. 타겟 인덱스에 따라 URL 검증
-    2  URL 검색
-    '''
-    # 인덱스 변환
-    if _url_validation(url, target_index) == False:
-        main_window._set_log_message("URL과 테그가 일치하지 않습니다. 확인후 다시시도해주세요.", "red")
-        time.sleep(1)
-        return []
     rtn = []
     driver = _drvier_init()
     #1.인스타 2.페북 3.블로그 컷 4.유튜브
     if target_index == 1:
         rtn = instagram(driver, main_window, url)
-        pass
     elif target_index == 2:
         rtn = fasebook(driver, main_window, url)
-        pass
     elif target_index == 3:
         rtn = naver_blog(driver, main_window, url)
     elif target_index == 4:
         rtn = youtube(driver, main_window, url)
     driver.quit()
-    main_window._set_log_message("검색이 완료되었습니다.", "green")
-    time.sleep(1)
+    main_window._set_log_message("검색이 완료되었습니다. 잠시만 기다려 주세요.", "green")
     return rtn
