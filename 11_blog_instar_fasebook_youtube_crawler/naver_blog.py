@@ -35,6 +35,20 @@ def compare_year(input_date, target_year):
     else:
         return 3  # 입력받은 데이터의 년도가 target_year보다 큼
 
+def subtract_hours_from_current_date_only(input_value):
+    # 현재 시간을 구함
+    current_time = datetime.now()
+    # "X시간 전" 형식의 입력 처리
+    match = re.search(r'(\d+)시간 전', input_value)
+    
+    if match:
+        hours = int(match.group(1))
+        corrected_date = current_time - timedelta(hours=hours)
+    else:
+        return "입력 형식이 올바르지 않습니다."
+
+    return corrected_date.strftime('%Y년 %m월 %d일')
+
 #TODO : N분전 도 있기는 한데... 일단 보류
 def naver_blog(driver, main_window, url):
     # url에서 블로그 ID 가져오기
@@ -91,7 +105,7 @@ def naver_blog(driver, main_window, url):
 
             driver.close()
             driver.switch_to.window(driver.window_handles[0])
-
+            upload_date = subtract_hours_from_current_date_only(upload_date)
             rtn.append([log_index+1, upload_date, title, content, sympathy_count, comment_count, post_url])
             
             main_window.log_tableview.setRowCount(len(rtn))
