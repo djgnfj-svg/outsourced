@@ -4,12 +4,44 @@ from PySide6.QtWidgets import QTableWidgetItem
 
 from util import _custom_sleep
 
+from datetime import datetime, timedelta
+import re
+
+def convert_to_year(input_date):
+    current_time = datetime.now()
+    hours_ago_match = re.search(r'(\d+)시간전', input_date)
+    
+    if hours_ago_match:
+        hours_ago = int(hours_ago_match.group(1))
+        corrected_date = current_time - timedelta(hours=hours_ago)
+    else:
+        try:
+            corrected_date = datetime.strptime(input_date, '%Y. %m. %d. %H:%M')
+        except ValueError:
+            return None  # 입력 형식 오류 시 None 반환
+
+    return corrected_date.year
+
+def compare_year(input_date, target_year):
+    input_year = convert_to_year(input_date)
+    
+    if input_year is None:
+        return "입력 형식이 올바르지 않습니다."
+    
+    if input_year == target_year:
+        return 1  # 입력받은 데이터의 년도가 target_year와 같음
+    elif input_year < target_year:
+        return 2  # 입력받은 데이터의 년도가 target_year보다 작음
+    else:
+        return 3  # 입력받은 데이터의 년도가 target_year보다 큼
+
 #TODO : 3시간 2시간 일경우 투데이에서 뺴야함
 def naver_blog(driver, main_window, url):
     # url에서 블로그 ID 가져오기
     id = url.split("/")[-1]
     driver.get(f"https://blog.naver.com/PostList.naver?blogId={id}")    
     _custom_sleep()
+
     is_open = driver.find_element(By.ID, 'toplistSpanBlind').text # <- 가끔 열린상태로 열릴때가 있음 그거에 대한 예외처리 필요
     if is_open == "목록열기":
         driver.find_element(By.ID, 'toplistSpanBlind').click()
@@ -34,6 +66,14 @@ def naver_blog(driver, main_window, url):
 
             _custom_sleep()
             upload_date = driver.find_element(By.CLASS_NAME, 'se_publishDate.pcol2').text
+            if compare_year(upload_date, int(main_window.year_combo.currentText())) == 2:
+                driver.close()
+                driver.switch_to.window(driver.window_handles[0])
+                return rtn
+            elif compare_year(upload_date, int(main_window.year_combo.currentText())) == 3:
+                driver.close()
+                driver.switch_to.window(driver.window_handles[0])
+                continue
             title = driver.find_element(By.CLASS_NAME, 'se-module.se-module-text.se-title-text').text
             content = driver.find_element(By.CLASS_NAME, 'se-main-container').text
             
@@ -69,3 +109,4 @@ def naver_blog(driver, main_window, url):
                 _custom_sleep()
             except NoSuchElementException:
                 break
+    return rtn

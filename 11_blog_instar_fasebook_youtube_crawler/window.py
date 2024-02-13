@@ -2,11 +2,6 @@
 pyside6-uic 11base.ui -o ui.py
 '''
 
-'''
-TODO :
-1. URL 입력 여부 판단이후 로그에 출력하기
-'''
-
 # import debugpy
 from PySide6.QtCore import QThreadPool
 from PySide6.QtWidgets import QMainWindow
@@ -33,6 +28,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.excel_save_btn.setEnabled(False)
         self.filename_label.setEnabled(False)
         self.file_textedit.setEnabled(False)
+        self.year_combo.setEnabled(False)
         
         self.target_combox.currentIndexChanged.connect(self._update_tableview)
         self.url_btn.clicked.connect(self.start_search)
@@ -52,20 +48,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.log_tableview.setEnabled(True)
         self.url_textedit.setEnabled(True)
         self.url_btn.setEnabled(True)
+        self.year_combo.setEnabled(True)
         self.log_tableview.setColumnWidth(0, 10)
+        self.log_tableview.setColumnCount(7)
         if index == 1:
-            self.log_tableview.setColumnCount(7)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
         elif index == 2:
-            self.log_tableview.setColumnCount(7)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
-
         elif index == 3:
-            self.log_tableview.setColumnCount(7)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "제목", "내용", "공감수", "댓글수", "URL"])
-            
         elif index == 4:
-            self.log_tableview.setColumnCount(7)
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "제목", "내용", "조회수", "댓글수", "URL"])
 
 
@@ -86,9 +78,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.filename_label.setEnabled(True)
 
     def update_save_ui(self, result):
-        self.file_textedit.setEnabled(True)
-        self.excel_save_btn.setEnabled(True)
-        self.filename_label.setEnabled(True)
+        self.file_textedit.setEnabled(False)
+        self.excel_save_btn.setEnabled(False)
+        self.filename_label.setEnabled(False)
+        self.url_textedit.setEnabled(False)
+        self.url_btn.setEnabled(False)
+        self.target_combox.setEnabled(False)
+        self._set_log_message("저장이 완료되었습니다.", "blue")
 
     def start_save(self):
         # TODO : 추후 추가
