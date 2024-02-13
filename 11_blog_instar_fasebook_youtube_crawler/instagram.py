@@ -7,6 +7,31 @@ from selenium.webdriver import ActionChains
 
 from PySide6.QtWidgets import QTableWidgetItem
 
+from datetime import datetime
+
+
+def convert_to_year(input_date):
+    try:
+        # 입력된 날짜가 "YYYY년 MM월 DD일" 형태인 경우, 해당 날짜를 datetime 객체로 변환
+        corrected_date = datetime.strptime(input_date, '%Y년 %m월 %d일')
+        return corrected_date.year
+    except ValueError:
+        # 입력 형식 오류 시 None 반환
+        return None
+
+def compare_year(input_date, target_year):
+    input_year = convert_to_year(input_date)
+    
+    if input_year is None:
+        return "입력 형식이 올바르지 않습니다."
+    
+    # 입력받은 데이터의 년도가 target_year와의 비교 결과 반환
+    if input_year == target_year:
+        return 1  # 같음
+    elif input_year < target_year:
+        return 2  # 작음
+    else:
+        return 3  # 큼
 def driver_login(driver):
     _custom_sleep(4, 5)
 
@@ -18,10 +43,10 @@ def driver_login(driver):
     _custom_sleep(15, 20)
     
 def instagram(driver, main_window, url):
-    driver.get("https://www.instagram.com/accounts/login/")
-    driver_login(driver)
+    # driver.get("https://www.instagram.com/accounts/login/")
+    # driver_login(driver)
     driver.get(url)
-    _custom_sleep(5, 8)
+    _custom_sleep(30, 50)
 
     count = 0
     log_index = 0
@@ -30,7 +55,7 @@ def instagram(driver, main_window, url):
     # 게시믈 리스트 만들기
     while True:
         posts_list = driver.find_elements(By.CSS_SELECTOR, '._ac7v.xzboxd6.xras4av.xgc1b0m')[last:]
-        _custom_sleep(2, 3)
+        _custom_sleep(4, 5)
         row_count = 0
         for row_post in posts_list:
             driver.execute_script("arguments[0].scrollIntoView();", row_post)
@@ -45,7 +70,13 @@ def instagram(driver, main_window, url):
                 except NoSuchElementException:
                     comment_count = "비공개"
                 post.click()
+
                 upload_date = driver.find_element(By.CLASS_NAME, '_aaqe').get_attribute('title')
+                if compare_year(upload_date, int(main_window.year_combo.currentText())) == 2:
+                    return rtn
+                elif compare_year(upload_date, int(main_window.year_combo.currentText())) == 3:
+                    continue
+
                 try :
                     temp = driver.find_element(By.CSS_SELECTOR, 'body > div.x1n2onr6.xzkaem6 > div.x9f619.x1n2onr6.x1ja2u2z > div > div.x1uvtmcs.x4k7w5x.x1h91t0o.x1beo9mf.xaigb6o.x12ejxvf.x3igimt.xarpa2k.xedcshv.x1lytzrv.x1t2pt76.x7ja8zs.x1n2onr6.x1qrby5j.x1jfb8zj > div > div > div > div > div.xb88tzc.xw2csxc.x1odjw0f.x5fp0pe.x1qjc9v5.xjbqb8w.x1lcm9me.x1yr5g0i.xrt01vj.x10y3i5r.xr1yuqi.xkrivgy.x4ii5y1.x1gryazu.x15h9jz8.x47corl.xh8yej3.xir0mxb.x1juhsu6 > div > article > div > div._aatk._aatl._aatm > div > div._aamn > div.x9f619.xjbqb8w.x78zum5.x168nmei.x13lgxp2.x5pf9jr.xo71vjh.x10l6tqk.x1ey2m1c.x13vifvy.x17qophe.xds687c.x1plvlek.xryxfnj.x1c4vz4f.x2lah0s.xdt5ytf.xqjyukv.x1qjc9v5.x1oa3qoh.x1nhvcw1 > div > div > div > ul > li:nth-child(2) > div > div > div > div > div > div > div > div > div > div > div.x9f619.xjbqb8w.x78zum5.x168nmei.x13lgxp2.x5pf9jr.xo71vjh.x10l6tqk.x1ey2m1c.xds687c.x1plvlek.xryxfnj.x1c4vz4f.x2lah0s.xdt5ytf.xqjyukv.x1qjc9v5.x1oa3qoh.x1nhvcw1 > button')
                     content_type = "영상"
@@ -77,7 +108,7 @@ def instagram(driver, main_window, url):
                 log_index += 1
                 count += 1
                 driver.find_element(By.CSS_SELECTOR, 'body > div.x1n2onr6.xzkaem6 > div.x9f619.x1n2onr6.x1ja2u2z > div > div.x160vmok.x10l6tqk.x1eu8d0j.x1vjfegm > div').click()
-                _custom_sleep(2, 3)
+                _custom_sleep(4, 5)
         last += row_count
 
     return rtn
