@@ -35,7 +35,7 @@ def compare_year(input_date, target_year):
     else:
         return 3  # 입력받은 데이터의 년도가 target_year보다 큼
 
-#TODO : 3시간 2시간 일경우 투데이에서 뺴야함
+#TODO : N분전 도 있기는 한데... 일단 보류
 def naver_blog(driver, main_window, url):
     # url에서 블로그 ID 가져오기
     id = url.split("/")[-1]
@@ -69,10 +69,12 @@ def naver_blog(driver, main_window, url):
             if compare_year(upload_date, int(main_window.year_combo.currentText())) == 2:
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
+                _custom_sleep()
                 return rtn
             elif compare_year(upload_date, int(main_window.year_combo.currentText())) == 3:
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
+                _custom_sleep()
                 continue
             title = driver.find_element(By.CLASS_NAME, 'se-module.se-module-text.se-title-text').text
             content = driver.find_element(By.CLASS_NAME, 'se-main-container').text
