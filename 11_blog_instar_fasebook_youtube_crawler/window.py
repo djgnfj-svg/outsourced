@@ -47,6 +47,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.file_textedit.setEnabled(False)
         self.year_combo.setEnabled(False)
 
+        self.instar_id_label.hide()
+        self.instar_pw_label.hide()
+        self.instar_id.hide()
+        self.instar_pw.hide()
+
         
         self.target_combox.currentIndexChanged.connect(self._update_tableview)
         self.url_btn.clicked.connect(self.start_search)
@@ -73,6 +78,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.log_tableview.setColumnWidth(0, 10)
         self.log_tableview.setColumnCount(7)
         if index == 1:
+            self.instar_pw_label.show()
+            self.instar_id_label.show()
+            self.instar_id.show()
+            self.instar_pw.show()
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
         elif index == 2:
             self.log_tableview.setHorizontalHeaderLabels(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
@@ -128,18 +137,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.thread_pool.start(self.save_task)
 
     def start_search(self):
-        if self.url_textedit.toPlainText() == "":
+        if self.url_textedit.text() == "":
             self._set_log_message("URL을 입력해주세요.", "red")
             return
         
-        if _url_validation(self.url_textedit.toPlainText(), self.target_combox.currentIndex()) == False:
+        if _url_validation(self.url_textedit.text(), self.target_combox.currentIndex()) == False:
             self._set_log_message("URL과 테그가 일치하지 않습니다. 확인후 다시시도해주세요.", "red")
             return
         
+        if self.target_combox.currentIndex() == 1:
+            if self.instar_id.text() == "" or self.instar_pw.text() == "":
+                self._set_log_message("인스타그램은 아이디와 비밀번호를 입력해주세요.", "red")
+                return
+
         self.url_btn.setEnabled(False)
         self.url_textedit.setEnabled(False)
         self.target_combox.setEnabled(False)
+        self.instarg_id.setEnabled(False)
+        self.instarg_pw.setEnabled(False)
         
-        self.search_task = SearchTask(self, self.url_textedit.toPlainText())
+        self.search_task = SearchTask(self, self.url_textedit.text())
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)

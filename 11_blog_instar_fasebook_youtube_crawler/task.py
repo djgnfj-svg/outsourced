@@ -37,16 +37,16 @@ class SearchTask(QRunnable):
         self.main_window._set_log_message("검색을 시작합니다.", "blue")
         index = self.main_window.target_combox.currentIndex()
         #TODO : 추후 변경
-        # url = self.main_window.url_textedit.toPlainText()
+        # url = self.main_window.url_textedit.text()
         blog_url1 = "https://blog.naver.com/go_edu"
         blog_url2 = "https://blog.naver.com/exideal"
 
+        ins_url = "https://www.instagram.com/gyeonggiedu_official"
 
         # you_url1 = "https://www.youtube.com/@GoeEduNews"
         you_url1 = "https://www.youtube.com/@ParkRiverMountain"
         # you_url1 = "https://www.youtube.com/@Go3EduNews"
         fase_url = "https://www.facebook.com/kgedu1"
-        ins_url = "https://www.instagram.com/gyeonggiedu_official"
 
         result = serach_main(self.main_window, index, self.url)
         self.signals.finished.emit(result)

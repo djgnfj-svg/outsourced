@@ -33,25 +33,6 @@
      <string>URL 검색</string>
     </property>
    </widget>
-   <widget class="QPlainTextEdit" name="url_textedit">
-    <property name="geometry">
-     <rect>
-      <x>100</x>
-      <y>20</y>
-      <width>551</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <family>굴림</family>
-      <pointsize>11</pointsize>
-     </font>
-    </property>
-    <property name="plainText">
-     <string/>
-    </property>
-   </widget>
    <widget class="QTextEdit" name="log_textedit">
     <property name="geometry">
      <rect>
@@ -310,7 +291,7 @@
      <string>검색년도</string>
     </property>
    </widget>
-   <widget class="QLabel" name="label_3">
+   <widget class="QLabel" name="instar_id_label">
     <property name="geometry">
      <rect>
       <x>270</x>
@@ -329,17 +310,17 @@
      <string>ID</string>
     </property>
    </widget>
-   <widget class="QLineEdit" name="lineEdit">
+   <widget class="QLineEdit" name="instar_id">
     <property name="geometry">
      <rect>
-      <x>310</x>
+      <x>290</x>
       <y>60</y>
-      <width>151</width>
+      <width>171</width>
       <height>21</height>
      </rect>
     </property>
    </widget>
-   <widget class="QLabel" name="label_4">
+   <widget class="QLabel" name="instar_pw_label">
     <property name="geometry">
      <rect>
       <x>480</x>
@@ -358,7 +339,7 @@
      <string>PW</string>
     </property>
    </widget>
-   <widget class="QLineEdit" name="lineEdit_2">
+   <widget class="QLineEdit" name="instar_pw">
     <property name="geometry">
      <rect>
       <x>520</x>
@@ -366,6 +347,22 @@
       <width>131</width>
       <height>21</height>
      </rect>
+    </property>
+   </widget>
+   <widget class="QLineEdit" name="url_textedit">
+    <property name="geometry">
+     <rect>
+      <x>100</x>
+      <y>20</y>
+      <width>551</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <family>굴림</family>
+      <pointsize>11</pointsize>
+     </font>
     </property>
    </widget>
   </widget>

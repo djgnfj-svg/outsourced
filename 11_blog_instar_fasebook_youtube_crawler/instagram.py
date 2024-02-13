@@ -32,21 +32,28 @@ def compare_year(input_date, target_year):
         return 2  # 작음
     else:
         return 3  # 큼
-def driver_login(driver):
+def driver_login(driver, main_window):
     _custom_sleep(4, 5)
 
-    driver.find_element(By.NAME, "username").send_keys("djgnfj8923@naver.com")
-    _custom_sleep(2, 3)
-    driver.find_element(By.NAME, "password").send_keys("zptl@3795")
-    _custom_sleep(2, 3)
+    main_window._set_log_message("로그인은 40초 정도 소요됩니다.", "green")
+    driver.find_element(By.NAME, "username").send_keys(main_window.instar_id.text())
+    _custom_sleep(4, 5)
+    driver.find_element(By.NAME, "password").send_keys(main_window.instar_pw.text())
+    _custom_sleep(4, 5)
     driver.find_element(By.XPATH, '//*[@id="loginForm"]/div/div[3]').click()
-    _custom_sleep(15, 20)
-    
+    try:
+        a = driver.find_element(By.XPATH, '//*[@id="loginForm"]/span/div')
+        main_window._set_log_message("instar 로그인이 실패했습니다. 30초안에 로그인 버튼이후 수동으로 2회 이상 눌러주세요.", "red")
+    except NoSuchElementException:
+        pass
+    _custom_sleep(30, 40)
+
 def instagram(driver, main_window, url):
-    # driver.get("https://www.instagram.com/accounts/login/")
-    # driver_login(driver)
+    driver.get("https://www.instagram.com/accounts/login/")
+    driver_login(driver, main_window)
+    main_window._set_log_message("로그인이 완료되었습니다. 크롤링을 시작합니다.", "green")
     driver.get(url)
-    _custom_sleep(30, 50)
+    _custom_sleep(5, 8)
 
     count = 0
     log_index = 0

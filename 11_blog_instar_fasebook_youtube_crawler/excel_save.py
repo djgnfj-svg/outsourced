@@ -26,13 +26,13 @@ def style_excel(ws, target):
             cell.alignment = openpyxl.styles.Alignment(horizontal="center", vertical="center")
     
     # 하이퍼링크 추가
-    if target == 2:
-        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=6, max_col=6):
+    if target == 1 or target == 2:
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=7, max_col=7):
             for cell in row:
                 cell.hyperlink = cell.value
                 cell.style = "Hyperlink"
     else:
-        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=5, max_col=5):
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=6, max_col=6):
             for cell in row:
                 cell.hyperlink = cell.value
                 cell.style = "Hyperlink"
@@ -46,7 +46,7 @@ def style_excel(ws, target):
     ws.auto_filter.ref = ws.dimensions
     ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
     ws.auto_filter.add_sort_condition("A2:A1000")
-    
+
 def save_excel(filename, rtn, target):
     # 이미 파일이 존재하면 False를 반환합니다.
     if os.path.exists(f'{filename}.xlsx'):
@@ -56,7 +56,7 @@ def save_excel(filename, rtn, target):
     sheet = wb.active
 
     if target == 1:
-        sheet.append(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "URL"])
+        sheet.append(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", '댓글수', "URL"])
     elif target == 2:
         sheet.append(["번호", "업로드 날짜", "콘텐츠 유형", "내용", "좋아요수", "댓글수", "URL"])
     elif target == 3:
