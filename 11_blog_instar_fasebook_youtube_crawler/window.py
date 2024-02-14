@@ -1,7 +1,7 @@
 '''
 pyside6-uic 11base.ui -o ui.py
 
-pyinstaller --onefile  --add-data "assets;assets" main.py
+pyinstaller --onefile --add-data "assets;assets" --add-data "task.py;." --add-data "excel_save.py;." --add-data "fasebook.py;." --add-data "function.py;." --add-data "instagram.py;." --add-data "naverblog.py;." --add-data "util.py;." --add-data "youtube.py;." main.py
 '''
 
 # import debugpy
@@ -169,6 +169,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.target_combox.setEnabled(False)
         self.instar_id.setEnabled(False)
         self.instar_pw.setEnabled(False)
+        self.year_combo.setEnabled(False)
         
         self.search_task = SearchTask(self, self.url_textedit.text())
         self.search_task.signals.finished.connect(self.update_ui)

@@ -100,14 +100,14 @@ def naver_blog(driver, main_window, url):
             try :
                 comment_count = driver.find_element(By.ID, 'commentCount').text
             except NoSuchElementException:
-                comment_count = '0'
+                comment_count = 'none'
             if comment_count == '':
                 comment_count = '0'
             #공감 카운트
             try :
                 sympathy_count = driver.find_elements(By.CLASS_NAME, 'u_cnt._count')[3].text
             except :
-                sympathy_count = '0'
+                sympathy_count = 'none'
 
             driver.close()
             driver.switch_to.window(driver.window_handles[0])

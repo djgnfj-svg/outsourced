@@ -27,7 +27,7 @@ def style_excel(ws, target):
     
     # 하이퍼링크 추가
     if target == 1 or target == 2:
-        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=8, max_col=8):
+        for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=7, max_col=7):
             for cell in row:
                 cell.hyperlink = cell.value
                 cell.style = "Hyperlink"
@@ -42,6 +42,9 @@ def style_excel(ws, target):
         for cell in row:
             cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
 
+    # for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=5, max_col=6):
+    #     for cell in row:
+    #         cell.number_format = '#,##0'
     # 정렬가능한 표로 만들기
     ws.auto_filter.ref = ws.dimensions
     ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
@@ -68,7 +71,7 @@ def save_excel(filename, rtn, target):
     for i in rtn:
         i = [replace_illegal_chars(x) if isinstance(x, str) else x for x in i]
         sheet.append(i)
-
+        
     style_excel(sheet, target)
     wb.save(f'{filename}.xlsx')
     return True

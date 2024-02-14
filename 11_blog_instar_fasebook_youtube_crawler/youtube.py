@@ -1,7 +1,6 @@
 import re
 
-from util import _custom_sleep
-
+from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import NoSuchElementException
@@ -9,6 +8,20 @@ from PySide6.QtWidgets import QTableWidgetItem
 
 from datetime import datetime, timedelta
 import re
+
+def _drvier_init():
+    options = webdriver.ChromeOptions()
+    options.add_experimental_option("excludeSwitches", ["enable-logging"])
+    user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
+    options.add_argument(f'user-agent={user_agent}')
+    options.add_argument('--mute-audio')
+
+
+    driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(10)
+    driver.maximize_window()
+    return driver
+from util import _custom_sleep
 
 def convert_to_year(input_date):
     current_time = datetime.now()
@@ -48,6 +61,9 @@ def youtube(driver, main_window, url):
     while True:
         video_list = driver.find_elements(By.XPATH, '//*[@id="contents"]/ytd-rich-item-renderer')[last:]
         for i, video in enumerate(video_list):
+            driver.execute_script("arguments[0].scrollIntoView();", video)
+            _custom_sleep(0.5, 0.8)
+
             title = video.find_element(By.ID, "video-title-link").text
             link = video.find_element(By.ID, "video-title-link").get_attribute('href')
             driver.execute_script(f"window.open('{link}&autoplay=0');")
@@ -60,7 +76,11 @@ def youtube(driver, main_window, url):
                 _custom_sleep(0.5, 0.8)
                 is_mute = True
             
-            driver.find_element(By.XPATH, '//*[@id="expand"]').click()
+            try :
+                driver.find_element(By.XPATH, '//*[@id="expand"]').click()
+            except NoSuchElementException:
+                driver.refresh()
+                _custom_sleep(4,5)
             _custom_sleep(0.5, 0.8)
             update_date = driver.find_element(By.XPATH, '//*[@id="info"]/span[3]').text
             if compare_year(update_date, int(main_window.year_combo.currentText())) == 2:
@@ -84,13 +104,15 @@ def youtube(driver, main_window, url):
             for _ in range(2):
                 driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
                 _custom_sleep(0.5, 0.8)
-
-            coment_count = driver.find_element(By.XPATH, '//*[@id="count"]/yt-formatted-string/span[2]').text
-            url = driver.current_url
+            try :
+                coment_count = driver.find_element(By.XPATH, '//*[@id="count"]/yt-formatted-string/span[2]').text
+            except NoSuchElementException:
+                coment_count = 'None'
+            post_url = driver.current_url
             driver.close()
             driver.switch_to.window(driver.window_handles[0])
 
-            rtn.append([log_index+1, update_date, title, content, view_count, coment_count, url])
+            rtn.append([log_index+1, update_date, title, content, view_count, coment_count, post_url])
 
             main_window.log_tableview.setRowCount(len(rtn))
             for j in range(7):
@@ -98,8 +120,22 @@ def youtube(driver, main_window, url):
             log_index += 1
 
             _custom_sleep(1, 2)
-            if log_index % 8 == 0:
+            if log_index % 4 == 0:
                 driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
-                _custom_sleep()
+                _custom_sleep(3,4)
+
         last += i + 1
-    return rtn
+        if last / 20 >= 1:
+            main_window._set_log_message("메모리 초기화를 위해서 20초정도 재정비합니다.", "blue")
+            # 메모리 초기화
+            driver.close()
+            driver.quit()
+            _custom_sleep(15,15)
+            driver = _drvier_init()
+            driver.get(url+ "/videos")
+            _custom_sleep()
+            scr = int(log_index / 4)
+            for _ in range(scr):
+                driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
+                _custom_sleep(1,2)
+            _custom_sleep()
