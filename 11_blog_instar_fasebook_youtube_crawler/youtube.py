@@ -58,6 +58,7 @@ def youtube(driver, main_window, url):
     log_index = 0
     last = 0
     is_mute = False
+    init_count = 0
     while True:
         video_list = driver.find_elements(By.XPATH, '//*[@id="contents"]/ytd-rich-item-renderer')[last:]
         for i, video in enumerate(video_list):
@@ -68,8 +69,7 @@ def youtube(driver, main_window, url):
             link = video.find_element(By.ID, "video-title-link").get_attribute('href')
             driver.execute_script(f"window.open('{link}&autoplay=0');")
             driver.switch_to.window(driver.window_handles[1])
-
-            
+   
             _custom_sleep(3,4)
             if not is_mute:
                 driver.find_element(By.TAG_NAME, 'body').send_keys("m")
@@ -82,6 +82,7 @@ def youtube(driver, main_window, url):
                 driver.refresh()
                 _custom_sleep(4,5)
             _custom_sleep(0.5, 0.8)
+
             update_date = driver.find_element(By.XPATH, '//*[@id="info"]/span[3]').text
             if compare_year(update_date, int(main_window.year_combo.currentText())) == 2:
                 driver.close()
@@ -89,10 +90,12 @@ def youtube(driver, main_window, url):
                 _custom_sleep()
                 return rtn
             elif compare_year(update_date, int(main_window.year_combo.currentText())) == 3:
+                init_count += 1
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
                 _custom_sleep()
                 continue
+            
             # 조회수
             _view_count = driver.find_element(By.XPATH, '//*[@id="info"]/span[1]').text
             view_count = re.sub(r'[^0-9,]', '', _view_count)
@@ -100,10 +103,12 @@ def youtube(driver, main_window, url):
                 content = driver.find_element(By.XPATH, '//*[@id="description-inline-expander"]/yt-attributed-string').text
             except NoSuchElementException:
                 content = ""
+
             # 키보드 입력하기 페이지 다운
-            for _ in range(2):
+            for _ in range(3):
                 driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
-                _custom_sleep(0.5, 0.8)
+                _custom_sleep(1,1.5)
+            _custom_sleep(2, 2.5)
             try :
                 coment_count = driver.find_element(By.XPATH, '//*[@id="count"]/yt-formatted-string/span[2]').text
             except NoSuchElementException:
@@ -118,14 +123,15 @@ def youtube(driver, main_window, url):
             for j in range(7):
                 main_window.log_tableview.setItem(log_index, j, QTableWidgetItem(str(rtn[log_index][j])))
             log_index += 1
+            init_count += 1
 
             _custom_sleep(1, 2)
             if log_index % 4 == 0:
                 driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
                 _custom_sleep(3,4)
-
+        
         last += i + 1
-        if last / 20 >= 1:
+        if log_index // 30 >= 1:
             main_window._set_log_message("메모리 초기화를 위해서 20초정도 재정비합니다.", "blue")
             # 메모리 초기화
             driver.close()
@@ -133,9 +139,10 @@ def youtube(driver, main_window, url):
             _custom_sleep(15,15)
             driver = _drvier_init()
             driver.get(url+ "/videos")
-            _custom_sleep()
-            scr = int(log_index / 4)
+            _custom_sleep(3,4)
+            scr = int(init_count / 4)
             for _ in range(scr):
                 driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.PAGE_DOWN)
                 _custom_sleep(1,2)
             _custom_sleep()
+

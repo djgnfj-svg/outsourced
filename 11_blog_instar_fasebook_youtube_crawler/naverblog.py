@@ -1,11 +1,27 @@
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
+from selenium import webdriver
 from PySide6.QtWidgets import QTableWidgetItem
 
 from util import _custom_sleep
 
 from datetime import datetime, timedelta
 import re
+import os
+import sys
+
+def _drvier_init():
+    options = webdriver.ChromeOptions()
+    options.add_experimental_option("excludeSwitches", ["enable-logging"])
+    user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
+    options.add_argument(f'user-agent={user_agent}')
+    options.add_argument('--mute-audio')
+
+
+    driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(10)
+    driver.maximize_window()
+    return driver
 
 def convert_to_year(input_date):
     current_time = datetime.now()
@@ -94,9 +110,14 @@ def naver_blog(driver, main_window, url):
                 driver.switch_to.window(driver.window_handles[0])
                 _custom_sleep()
                 continue
-            title = driver.find_element(By.CLASS_NAME, 'se-module.se-module-text.se-title-text').text
-            content = driver.find_element(By.CLASS_NAME, 'se-main-container').text
-            
+            try:
+                title = driver.find_element(By.CLASS_NAME, 'se-module.se-module-text.se-title-text').text
+            except NoSuchElementException:
+                title = driver.find_element(By.CLASS_NAME, 'se_editView.se_title').text
+            try:
+                content = driver.find_element(By.CLASS_NAME, 'se-main-container').text
+            except NoSuchElementException:
+                content = driver.find_element(By.CLASS_NAME, 'se_component_wrap.sect_dsc.__se_component_area').text        
             try :
                 comment_count = driver.find_element(By.ID, 'commentCount').text
             except NoSuchElementException:
@@ -118,6 +139,39 @@ def naver_blog(driver, main_window, url):
             for j in range(7):
                 main_window.log_tableview.setItem(log_index, j, QTableWidgetItem(str(rtn[log_index][j])))
             log_index += 1
+        
+        if page % 4 == 0:
+            main_window._set_log_message("메모리 초기화를 위해서 20초정도 재정비합니다.", "blue")
+            # 메모리 초기화
+            driver.close()
+            driver.quit()
+            _custom_sleep(15,15)
+            driver = _drvier_init()
+            driver.get(f"https://blog.naver.com/PostList.naver?blogId={id}")    
+            _custom_sleep()
+
+            is_open = driver.find_element(By.ID, 'toplistSpanBlind').text # <- 가끔 열린상태로 열릴때가 있음 그거에 대한 예외처리 필요
+            if is_open == "목록열기":
+                driver.find_element(By.ID, 'toplistSpanBlind').click()
+            else:
+                pass
+            temp = driver.find_element(By.CLASS_NAME, 'wrap_ctrl._listbtn')
+            temp.find_element(By.CLASS_NAME, 'aline').click()
+            _custom_sleep(1,2)
+            temp.find_element(By.XPATH, "//*[@data-value='30']").click()
+            _custom_sleep(1,2)
+
+            # 페이지 찾아가기
+            for p in range(1, page):
+                try:
+                    next_page = driver.find_element(By.CSS_SELECTOR, f".page.pcol2._goPageTop._param\\({p+1}\\)")
+                    next_page.click()
+                    _custom_sleep(1,2)
+                except NoSuchElementException:
+                    next_page = driver.find_element(By.CSS_SELECTOR, f".next.pcol2._goPageTop._param\\({p+1}\\).aggregate_click_delegate")
+                    next_page.click()
+                    _custom_sleep(1,2)
+            
         try:
             next_page = driver.find_element(By.CSS_SELECTOR, f".page.pcol2._goPageTop._param\\({page+1}\\)")
             next_page.click()

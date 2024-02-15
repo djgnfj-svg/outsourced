@@ -120,19 +120,21 @@ def fasebook(driver, main_window, url):
         content_area = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[3]/div[1]/div')
         driver.execute_script("arguments[0].scrollIntoView();", post)
         driver.execute_script("window.scrollBy(0, -30)")
-        _custom_sleep(2, 4)
+        _custom_sleep(1, 2)
         
         try:
             a = content_area.find_element(By.CSS_SELECTOR, '.x1i10hfl.xjbqb8w.x1ejq31n.xd10rxx.x1sy0etr.x17r0tee.x972fbf.xcfux6l.x1qhh985.xm0m39n.x9f619.x1ypdohk.xt0psk2.xe8uvvx.xdj266r.x11i5rnm.xat24cr.x1mh8g0r.xexx8yu.x4uap5.x18d9i69.xkhd6sd.x16tdsg8.x1hl2dhg.xggy1nq.x1a2a7pz.xt0b8zv.xzsf02u.x1s688f').text
             if a == "더 보기":
                 content_area.find_element(By.CSS_SELECTOR, '.x1i10hfl.xjbqb8w.x1ejq31n.xd10rxx.x1sy0etr.x17r0tee.x972fbf.xcfux6l.x1qhh985.xm0m39n.x9f619.x1ypdohk.xt0psk2.xe8uvvx.xdj266r.x11i5rnm.xat24cr.x1mh8g0r.xexx8yu.x4uap5.x18d9i69.xkhd6sd.x16tdsg8.x1hl2dhg.xggy1nq.x1a2a7pz.xt0b8zv.xzsf02u.x1s688f').click()
-            _custom_sleep(1, 3)
+            _custom_sleep(1, 2)
         except NoSuchElementException:
             pass
+
         try :
             content = post.find_element(By.XPATH, 'div/div/div/div/div/div/div/div/div/div/div[2]/div/div/div[3]/div[1]/div/div/div').text
         except NoSuchElementException:
             content = ""
+            
         # 이번년인지 여부
         if int(main_window.year_combo.currentText()) == datetime.now().year:
             updated_date = subtract_from_current_date(updated_date)
