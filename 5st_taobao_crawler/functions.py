@@ -158,46 +158,86 @@ def search_taobao(driver, product_name, seller_name, start_date, end_date,
         driver.find_element(By.CLASS_NAME, 'field-input-mod__input___Iwb6D search-mod__select-input___35Np6').send_keys(seller_name)
         pass
     
-    #시작날짜
+    #시작날짜//*[@id="list-bought-items"]/div[5]/div/div/div/div[1]/input
     driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[1]').click()
     custom_sleep()
-    driver.find_element(By.XPATH, '//*[@id="list-bought-items"]/div[6]/div/div/div/div[1]/input').send_keys(start_date)
-    custom_sleep()
+    try:
+        driver.find_element(By.XPATH, '//*[@id="list-bought-items"]/div[6]/div/div/div/div[1]/input').send_keys(start_date)
+        custom_sleep()
+        
+        #주문종류 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[1]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[7]/div/div/div/ul/li[{order_type}]').click()
+        custom_sleep()
+
+        #거래상태 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[1]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[8]/div/div/div/ul/li[{trans_status}]').click()
+        custom_sleep()
+
+        #평가상태 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[2]/label/span[2]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[9]/div/div/div/ul/li[{review_status}]').click()
+        custom_sleep()
 
 
-    #주문종류 선택
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[1]/label/span[2]/span/span[1]').click()
-    custom_sleep()
-    driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[7]/div/div/div/ul/li[{order_type}]').click()
-    custom_sleep()
+        #후속서비스 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[3]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[10]/div/div/div/ul/li[{after_sale_service}]').click()
+        custom_sleep()
 
-    #거래상태 선택
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[1]/label/span[2]/span/span[1]').click()
-    custom_sleep()
-    driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[8]/div/div/div/ul/li[{trans_status}]').click()
-    custom_sleep()
+        #끝날짜
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[2]').click()
+        custom_sleep()
+        driver.find_element(By.CLASS_NAME, 'rc-calendar-input').send_keys(end_date)
 
-    #평가상태 선택
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[2]/label/span[2]').click()
-    custom_sleep()
-    driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[9]/div/div/div/ul/li[{review_status}]').click()
-    custom_sleep()
+        #검색버튼 클릭
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[3]/button').click()
+        custom_sleep()
+    except NoSuchElementException:
+        print("킹부분 버그입니다.")
+        driver.find_element(By.XPATH, '//*[@id="list-bought-items"]/div[5]/div/div/div/div[1]/input').send_keys(start_date)
+        custom_sleep()
+        
+        #주문종류 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[1]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[6]/div/div/div/ul/li[{order_type}]').click()
+        custom_sleep()
+
+        #거래상태 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[1]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[7]/div/div/div/ul/li[{trans_status}]').click()
+        custom_sleep()
+
+        #평가상태 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[2]/label/span[2]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[8]/div/div/div/ul/li[{review_status}]').click()
+        custom_sleep()
 
 
-    #후속서비스 선택
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[3]/label/span[2]/span/span[1]').click()
-    custom_sleep()
-    driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[10]/div/div/div/ul/li[{after_sale_service}]').click()
-    custom_sleep()
+        #후속서비스 선택
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[2]/div[3]/label/span[2]/span/span[1]').click()
+        custom_sleep()
+        driver.find_element(By.XPATH, f'//*[@id="list-bought-items"]/div[9]/div/div/div/ul/li[{after_sale_service}]').click()
+        custom_sleep()
 
-    #끝날짜
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[2]').click()
-    custom_sleep()
-    driver.find_element(By.CLASS_NAME, 'rc-calendar-input').send_keys(end_date)
+        #끝날짜
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[1]/div[2]/input[2]').click()
+        custom_sleep()
+        driver.find_element(By.CLASS_NAME, 'rc-calendar-input').send_keys(end_date)
 
-    #검색버튼 클릭
-    driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[3]/button').click()
-    custom_sleep()
+        #검색버튼 클릭
+        driver.find_element(By.XPATH, '//*[@id="tp-bought-root"]/form/div[2]/div[3]/button').click()
+        custom_sleep()
+
+
     return driver
 
 

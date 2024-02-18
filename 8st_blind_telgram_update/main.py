@@ -1,4 +1,5 @@
 import json
+import os
 import random
 import requests
 import warnings
@@ -38,7 +39,10 @@ def initialize_webdriver(keyword):
     options.add_argument('--ignore-certificate-errors')
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36")
 
-    driver = webdriver.Chrome(options=options)
+    current_directory = os.path.dirname(os.path.abspath(__file__))
+    chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
+    service = Service(executable_path=chrome_driver_path)
+    driver = webdriver.Chrome(service=service, options=options)
     driver.implicitly_wait(10)
     driver.maximize_window()
     driver.get(f"https://www.teamblind.com/kr/search/{keyword}")
@@ -47,13 +51,13 @@ def initialize_webdriver(keyword):
 
 def extract_links(driver, old_links):
     new_links = []
+    driver.find_element(By.CSS_SELECTOR, '.sort .state').click()
+    custom_sleep()
+
+    driver.find_element(By.ID, "search_sort").find_elements(By.TAG_NAME, "a")[-1].click()
+    custom_sleep()
+
     try:
-        driver.find_element(By.XPATH, '//*[@id="wrap"]/section/div/div/div[3]/div[2]/span/a').click()
-        custom_sleep()
-
-        driver.find_element(By.ID, "search_sort").find_elements(By.TAG_NAME, "a")[-1].click()
-        custom_sleep()
-
         html = driver.page_source
         soup = BeautifulSoup(html, "html.parser")
         article_title_lst = soup.select("div.article-list-pre>div.tit")
@@ -71,13 +75,13 @@ def extract_links(driver, old_links):
 
 def init_old_links(driver):
     old_list = []
+    driver.find_element(By.CSS_SELECTOR, '.sort .state').click()
+    custom_sleep()
+
+    driver.find_element(By.ID, "search_sort").find_elements(By.TAG_NAME, "a")[-1].click()
+    custom_sleep()
+
     try:
-        driver.find_element(By.XPATH, '//*[@id="wrap"]/section/div/div/div[3]/div[2]/span/a').click()
-        custom_sleep()
-
-        driver.find_element(By.ID, "search_sort").find_elements(By.TAG_NAME, "a")[-1].click()
-        custom_sleep()
-
         html = driver.page_source
         soup = BeautifulSoup(html, "html.parser")
         article_title_lst = soup.select("div.article-list-pre>div.tit")
@@ -94,9 +98,9 @@ def init_old_links(driver):
 # 메인 로직 실행 함수
 def main():
     crolling_time = 3
-
     # 반복 주기
     again_count = 1500
+
 
     token = get_secrets("TOKEN")
     keyword = get_secrets("KEYWORD")
@@ -106,11 +110,9 @@ def main():
     asyncio.run(TelegramNotifier(token, chat_id).send_message(f"{keyword} 탐색을 시작합니다. 이제부터 새로운 글이있다면 제목과 링크가 전송됩니다."))
 
     driver = initialize_webdriver(keyword)
-    
-    old_links = init_old_links(driver)
     link_open = True
     while True:
-        driver = initialize_webdriver(keyword)
+        old_links = init_old_links(driver)
         try :
             for _ in range(again_count):
                 new_links = extract_links(driver, old_links)
@@ -126,12 +128,16 @@ def main():
                 time.sleep(crolling_time)
             driver.close()
             driver.quit( )
+            old_links.clear()
             time.sleep(30)
+            driver = initialize_webdriver(keyword)
         except Exception as e:
             print(e)
             driver.close()
             driver.quit( )
+            old_links.clear()
             time.sleep(30)
+            driver = initialize_webdriver(keyword)
 
 if __name__ == "__main__":
     main()

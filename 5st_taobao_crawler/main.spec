@@ -4,8 +4,8 @@
 a = Analysis(
     ['main.py'],
     pathex=[],
-    binaries=[('chromedriver.exe', '.')],
-    datas=[],
+    binaries=[],
+    datas=[("'chromedriver.exe", ".'"), ("'user.json", ".'")],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

@@ -1,6 +1,8 @@
 import time
 import debugpy
 
+# pyinstaller --onefile --noconsole --add-data 'chromedriver.exe;.' --add-data 'user.json;.' main.py
+
 from datetime import datetime, timedelta
 from PySide6.QtCore import QDate, QRunnable, QThreadPool, QObject, Signal
 from PySide6.QtWidgets import QApplication, QMainWindow, QTableWidgetItem
