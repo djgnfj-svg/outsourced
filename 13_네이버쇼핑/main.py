@@ -4,6 +4,7 @@ import openpyxl
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
+from bs4 import BeautifulSoup
 
 def _driver_init():
     options = webdriver.ChromeOptions()
@@ -42,7 +43,7 @@ def _save_excel(file, result):
     file.remove(file[file.sheetnames[1]])
     file.create_sheet('결과물')
     ws = file[file.sheetnames[1]]
-    ws.append(['상품URL', '상품명', '등록일', '카테고리', '리뷰', '썸네일 이미지 주소'])
+    ws.append(['상품URL', '상품명', '등록일', '카테고리', '리뷰', '썸네일 이미지 주소', '쇼핑몰명'])
     for r in result:
         ws.append(r)
     _style_excel(ws)
@@ -59,10 +60,14 @@ def main(driver: webdriver.Chrome):
     result = []
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=1):
         for cell in row:
+            if cell.value == None:
+                break
             urls.append(cell.value)
 
+
     for url in urls:
-        # https://search.shopping.naver.com 을 포함하고 있는가
+        if url == None:
+            break
         if 'https://search.shopping.naver.com' not in url:
             raise ValueError('네이버 쇼핑몰 URL이 아닙니다.')
     for url in urls:
@@ -82,7 +87,9 @@ def main(driver: webdriver.Chrome):
             url = post.find_element(By.XPATH, './div/div/div[1]/div/a').get_attribute('href')
             name = post.find_element(By.XPATH, './div/div/div[2]/div[1]/a').text
             updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[1]').text
-            category = post.find_element(By.XPATH, './div/div/div[2]/div[3]').text
+            categorys = post.find_elements(By.XPATH, './div/div/div[2]/div[3]/span')
+            category = ''
+            category = ' > '.join(c.text for c in categorys)
             temp = post.find_element(By.XPATH, './div/div/div[2]/div[5]')
             bs4 = temp.get_attribute('innerHTML')
             # a태그가 없으면 리뷰가 없는것
@@ -92,7 +99,38 @@ def main(driver: webdriver.Chrome):
             else:
                 review_count = 0
             img_url = post.find_element(By.XPATH, './div/div/div[1]/div/a/img').get_attribute('src')
-            result.append([url, name, updated, category, review_count, img_url])
+
+            # 3번째 div를 가져와서 클래스를 확인 각각 다른 전략을 사용해야함
+            brand_area = post.find_element(By.XPATH, './div/div/div[3]')
+            brand_area_class = brand_area.get_attribute('class')
+            if brand_area_class == 'adProduct_mall_area__H952t':
+                temp2 = brand_area.find_element(By.XPATH, './div[1]/a[1]')
+                temp3 = temp2.get_attribute('innerHTML')
+                # a태그가 없으면 이미지가 있는것
+                if len(temp3.split('<img')) == 1:
+                    brand = temp3
+                else:
+                    brand = temp2.find_element(By.XPATH, './img').get_attribute('alt')
+
+            elif brand_area_class == 'product_mall_area___f3wo':
+                temp2 = brand_area.get_attribute('innerHTML')
+                soup = BeautifulSoup(temp2, 'html.parser')
+                test = soup.select_one('.product_mall_list__RU42O')
+
+                if test is not None:
+                    brand = brand_area.find_element(By.XPATH, './ul/li[1]/a').get_attribute('title')
+                else:
+                    temp2 = brand_area.find_element(By.XPATH, './div[1]/a[1]')
+                    temp3 = temp2.get_attribute('innerHTML')
+                    # a태그가 없으면 이미지가 있는것
+                    if len(temp3.split('<img')) == 1:
+                        brand = temp3
+                    else:
+                        brand = temp2.find_element(By.XPATH, './img').get_attribute('alt')
+
+            result.append([url, name, updated, category, review_count, img_url, brand])
+
+                    
         _custom_sleep(2,3)
     _save_excel(file, result)
 
