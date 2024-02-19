@@ -86,7 +86,6 @@ def main(driver: webdriver.Chrome):
             driver.execute_script("arguments[0].scrollIntoView(true);", post)
             url = post.find_element(By.XPATH, './div/div/div[1]/div/a').get_attribute('href')
             name = post.find_element(By.XPATH, './div/div/div[2]/div[1]/a').text
-            updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[1]').text
             categorys = post.find_elements(By.XPATH, './div/div/div[2]/div[3]/span')
             category = ''
             category = ' > '.join(c.text for c in categorys)
@@ -95,7 +94,16 @@ def main(driver: webdriver.Chrome):
             # a태그가 없으면 리뷰가 없는것
             bs4 = bs4.split('<a')
             if len(bs4) >= 4:
-                review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/a').text
+                try :
+                    review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/a').text
+                    updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[1]').text
+                except NoSuchElementException:
+                    try :
+                        review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[1]/a/span[2]').text
+                        updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[2]').text
+                    except NoSuchElementException:
+                        review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[1]').text
+                        updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[2]').text
             else:
                 review_count = 0
             img_url = post.find_element(By.XPATH, './div/div/div[1]/div/a/img').get_attribute('src')
