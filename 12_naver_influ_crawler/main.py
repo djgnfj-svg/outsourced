@@ -52,8 +52,8 @@ def main(driver:webdriver.Chrome):
             count += 1
 
             blog_name = post.find_element(By.XPATH, 'div/a[2]').text
-            url = urlparse(post.find_element(By.XPATH, 'div/a[1]').get_attribute('href'))
-            email = url.path.split('/')[1] + "@" + "naver.com"
+            url = post.find_element(By.XPATH, 'div/a[1]').get_attribute('href')
+            email = urlparse(post.find_element(By.XPATH, 'div/a[1]').get_attribute('href')).path.split('/')[1] + "@" + "naver.com"
 
             rtn.append([blog_name, url, email])
         try:

@@ -83,6 +83,8 @@ def main(driver: webdriver.Chrome):
         # 4. 상품정보 가져오기
         posts = driver.find_elements(By.XPATH, '//*[@id="content"]/div[1]/div[2]/div/div')
         for post in posts:
+            review_count = 0
+
             driver.execute_script("arguments[0].scrollIntoView(true);", post)
             url = post.find_element(By.XPATH, './div/div/div[1]/div/a').get_attribute('href')
             name = post.find_element(By.XPATH, './div/div/div[2]/div[1]/a').text
@@ -106,7 +108,27 @@ def main(driver: webdriver.Chrome):
                         updated = post.find_element(By.XPATH, './div/div/div[2]/div[5]/span[2]').text
             else:
                 review_count = 0
-            img_url = post.find_element(By.XPATH, './div/div/div[1]/div/a/img').get_attribute('src')
+            if '톡톡' in str(review_count):
+                try : 
+                    review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/a[1]').text
+                    if '톡톡' in str(review_count):
+                        review_count = 0
+                except NoSuchElementException:
+                    review_count = 0
+            
+            if '별점' in str(review_count):
+                try : 
+                    _review_count = post.find_element(By.XPATH, './div/div/div[2]/div[5]/a/em').text
+                    review_count = '리뷰 ' + _review_count
+                except NoSuchElementException:
+                    review_count = 0
+
+            temp_img_url = post.find_element(By.XPATH, './div/div/div[1]/div/a').get_attribute('innerHTML')
+            # 이미지가 없는것
+            if len(temp_img_url.split('<img')) == 1:
+                img_url = '이미지를 찾을 수 없습니다.'
+            else:
+                img_url = post.find_element(By.XPATH, './div/div/div[1]/div/a/img').get_attribute('src')
 
             # 3번째 div를 가져와서 클래스를 확인 각각 다른 전략을 사용해야함
             brand_area = post.find_element(By.XPATH, './div/div/div[3]')
