@@ -2,6 +2,8 @@ import json
 import time
 import random
 
+from selenium import webdriver
+
 def _custom_sleep(min=2, max=4):
     time.sleep(random.uniform(min, max))
 
@@ -9,3 +11,23 @@ def _get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]
     return token
+
+def _driver_init():
+    user_data = _get_secrets('Chrome')
+    options = webdriver.ChromeOptions()
+    options.add_argument("disable-gpu")
+    options.add_argument(f"--user-data-dir={user_data}")
+    options.add_experimental_option('excludeSwitches', ['enable-automation'])
+    options.add_experimental_option("detach", True)
+
+    driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(8)
+    driver.maximize_window()
+    return driver
+
+def _driver_restart(driver):
+    driver.close()
+    driver.quit()
+    _custom_sleep(10, 15)
+    driver = _driver_init()
+    return driver

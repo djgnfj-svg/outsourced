@@ -21,9 +21,6 @@ def lotte_log(driver: webdriver.Chrome):
     driver.find_element(By.XPATH, '//*[@id="content"]/div[1]/div[1]/div/div[2]/button').click()
     _custom_sleep(8,10)
 
-
-
-
 def gmarket_log(driver: webdriver.Chrome):
     id = _get_secrets("gmarket_id")
     pw = _get_secrets("gmarket_pw")
@@ -39,4 +36,22 @@ def gmarket_log(driver: webdriver.Chrome):
     driver.find_element(By.XPATH, '//*[@id="typeMemberInputPassword"]').send_keys(pw)
     _custom_sleep()
     driver.find_element(By.XPATH, '//*[@id="btn_memberLogin"]').click()
+    _custom_sleep(8,10)
+
+
+def auction_log(driver: webdriver.Chrome):
+    id = _get_secrets("auction_id")
+    pw = _get_secrets("auction_pw")
+
+    driver.get('https://memberssl.auction.co.kr/Authenticate/?url=http%3a%2f%2fwww.auction.co.kr%2f&return_value=0')
+    _custom_sleep(2,3)
+    driver.find_element(By.XPATH, '//*[@id="id"]').clear()
+    _custom_sleep(1,2)
+    driver.find_element(By.XPATH, '//*[@id="id"]').send_keys(id)
+    _custom_sleep()
+    driver.find_element(By.XPATH, '//*[@id="password"]').clear()
+    _custom_sleep(1,2)
+    driver.find_element(By.XPATH, '//*[@id="password"]').send_keys(pw)
+    _custom_sleep()
+    driver.find_element(By.XPATH, '//*[@id="login-app"]/div/div[1]/fieldset/button[1]').click()
     _custom_sleep(8,10)
