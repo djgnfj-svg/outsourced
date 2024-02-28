@@ -31,3 +31,7 @@ def _driver_restart(driver):
     _custom_sleep(10, 15)
     driver = _driver_init()
     return driver
+
+def extract_price(element):
+    price = element.text.replace('원', '').replace(',', '')
+    return int(price) if price.isdigit() else None

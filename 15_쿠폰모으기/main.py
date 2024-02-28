@@ -9,8 +9,8 @@ from wemakeprice import wemakeprice
 from gmarket import gmarket
 from auction import auction
 
-def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, driver):
-    _save_excel(lotte_rtn, wemakeprice_rtn, gmarket_rtn)
+def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver):
+    _save_excel(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn)
     driver.close()
     driver.quit()
 
@@ -31,10 +31,10 @@ def main():
     action_rtn = []
 
     lotte_urls, wemakeprice_urls, gmarket_urls, auction_urls = set_urls()
-    try:
-        driver = _driver_init()
-        lotte_rtn = lotte(driver, lotte_urls)
+    driver = _driver_init()
 
+    try:
+        lotte_rtn = lotte(driver, lotte_urls)
         if "error" in lotte_rtn:
             raise Exception(f"Error: {lotte_rtn['error']}, Result: {lotte_rtn['lotte_rtn']}")
 
@@ -42,12 +42,11 @@ def main():
         if "error" in wemakeprice_rtn:
             raise Exception(f"Error: {wemakeprice_rtn['error']}, Result: {wemakeprice_rtn['wemakeprice_rtn']}")
         
-
         gmarket_rtn = gmarket(driver, gmarket_urls)
         if "error" in gmarket_rtn:
             raise Exception(f"Error: {gmarket_rtn['error']}, Result: {gmarket_rtn['gmarket_rtn']}")
 
-        action_rtn = auction(driver, auction_urls)
+        auction_rtn = auction(driver, auction_urls)
         if "error" in action_rtn:
             raise Exception(f"Error: {action_rtn['error']}, Result: {action_rtn['action_rtn']}")
 
@@ -58,9 +57,11 @@ def main():
             wemakeprice_rtn = wemakeprice_rtn['wemakeprice_rtn']
         elif gmarket_rtn['gmarket_rtn']:
             gmarket_rtn = gmarket_rtn['gmarket_rtn']
-        finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, driver)
+        elif action_rtn['action_rtn']:
+            action_rtn = action_rtn['action_rtn']
+        finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, action_rtn, driver)
         raise e
-    finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, driver)
+    finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver)
 
 if __name__ == "__main__":
     try:

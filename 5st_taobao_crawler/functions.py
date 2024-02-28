@@ -84,17 +84,13 @@ def after_sale_service_sellect(text):
 def driver_init():
     try:
         user_data = get_secrets('Chrome')
-
-        options = Options()
+        options = webdriver.ChromeOptions()
+        options.add_argument("disable-gpu")
         options.add_argument(f"--user-data-dir={user_data}")
         options.add_experimental_option('excludeSwitches', ['enable-automation'])
         options.add_experimental_option("detach", True)
 
-
-        current_directory = os.path.dirname(os.path.abspath(__file__))
-        chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
-        service = Service(executable_path=chrome_driver_path)
-        driver = webdriver.Chrome(service=service, options=options)
+        driver = webdriver.Chrome(options=options)
         driver.maximize_window()
    
         driver.implicitly_wait(10)

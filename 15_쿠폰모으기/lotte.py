@@ -2,6 +2,8 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 from login import lotte_log
 from util import _custom_sleep
@@ -52,13 +54,22 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
                 lotte_rtn.append([int(L_normal_price), L_sale_price])
                 continue
 
-            _custom_sleep(2,3)
+            _custom_sleep(3,4)
             text = driver.find_element(By.XPATH, '//*[@id="promSuggestTxt"]').text
             if "완료" in text:
                 pass
             else:
-                driver.find_element(By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/h2/div/div[2]/div').click()
+                wait = WebDriverWait(driver, 10)  # 10초 동안 대기
+                element = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/h2/div/div[2]/div')))
+                element.click()
+                _custom_sleep(2,3)
+                soup3 = BeautifulSoup(driver.page_source, 'html.parser')
+                temp = soup3.select_one('#modals-container > div:nth-child(2) > div > div.v--modal-box.popRound.small > div > div.fixingBtn > div > button:nth-child(1) > span')
+                if temp:
+                    driver.find_element(By.XPATH, '//*[@id="modals-container"]/div[2]/div/div[2]/div/div[2]/div/button[1]/span').click()
+                    _custom_sleep(2,3)
             driver.find_element(By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/div[3]/div/button').click()
+
             _custom_sleep(2,3)
 
             # 할인가
