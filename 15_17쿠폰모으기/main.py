@@ -57,9 +57,9 @@ def main():
             wemakeprice_rtn = wemakeprice_rtn['wemakeprice_rtn']
         elif isinstance(gmarket_rtn, dict) and 'gmarket_rtn' in gmarket_rtn:
             gmarket_rtn = gmarket_rtn['gmarket_rtn']
-        elif isinstance(action_rtn, dict) and 'action_rtn' in action_rtn:
-            action_rtn = action_rtn['action_rtn']
-        finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, action_rtn, driver)
+        elif isinstance(auction_rtn, dict) and 'auction_rtn' in auction_rtn:
+            auction_rtn = auction_rtn['auction_rtn']
+        finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver)
         os.system('msg * "작업중 오류가 발생했습니다. 엑셀을 확인 하시고 다시 실행해 주세요"')
         raise e
     finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver)
@@ -76,3 +76,6 @@ if __name__ == "__main__":
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole main.py
+    
+# 디버그
+# pyinstaller --onefile --noconsole --debug=all main.py

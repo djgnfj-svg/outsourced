@@ -100,8 +100,6 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
                             L_sale_price = None
             lotte_rtn.append([int(L_normal_price), L_sale_price])
     except Exception as e:
-        if lotte_rtn == []:
-            lotte_rtn.append([None, None])
         return {"error": e, "lotte_rtn": lotte_rtn}
     _custom_sleep(5, 8)
     return lotte_rtn

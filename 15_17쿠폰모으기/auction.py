@@ -51,8 +51,6 @@ def auction(driver: webdriver.Chrome, auction_urls):
             A_sale_price = extract_price(driver.find_element(By.CLASS_NAME, 'list-item.list__cut-price'))
             auction_rtn.append([A_normal_price, A_sale_price])
         except Exception as e:
-            if auction_rtn == []:
-                auction_rtn.append([None, None])
             return {"error": e, "auction_rtn": auction_rtn}
         _custom_sleep(5, 8)
     return auction_rtn

@@ -4,6 +4,10 @@ import openpyxl
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import NoSuchElementException
+
+from collections import defaultdict
+from bs4 import BeautifulSoup
 
 def _driver_init():
     options = webdriver.ChromeOptions()
@@ -47,70 +51,62 @@ def _save_excel(result):
     for r in result:
         ws.append(r)
 
-    _style_excel(ws)
-    #오늘날짜 파일명으로 저장
+    # _style_excel(ws) # 스타일을 적용하는 함수가 필요하다면 이 부분을 주석 해제하세요.
+
+    # 오늘날짜 파일명으로 저장
     wb.save(f'./{time.strftime("%Y%m%d")}_result.xlsx')
 
 def main():
+    counter = defaultdict(int)
     # url = input('URL을 입력하세요: ')
     driver = _driver_init()
     driver.get('https://smartstore.naver.com/thedreamhouse/products/4705743207?NaPm=ct%3Dlt53jhs8%7Cci%3Da90cb29f42c874aece8c0c580eb5a6120d79e395%7Ctr%3Dslsl%7Csn%3D746957%7Chk%3Db88ea4b32adb66b8ff993c55f51a14ad5cd1200a')
+    rtn = []
+
     _custom_sleep()
     driver.find_element(By.CSS_SELECTOR, '._11xjFby3Le.N\\=a\\:tab\\.review').click()
     _custom_sleep()
+    driver.find_element(By.CSS_SELECTOR, '._10_10Mjj1x.N\\=a\\:rvs\\.srecent').click()
+    _custom_sleep()
 
-    driver.find_element(By.CLASS_NAME, '_208K7y1zIB').click()
-    focus = driver.find_element(By.CLASS_NAME, '_2uUGgZJ4lL')
-    menus = focus.find_elements(By.CLASS_NAME, '_Fnb_9isiB.eg-flick-panel')
-
-    rtn = []
-    menus[0].click()
     main_count = 0
+    new_page = 1
     while True:
-        main_menus = focus.find_elements(By.XPATH, './ul/li')
-        try:
-            main_menu = main_menus[main_count]
-        except IndexError:
-            break
-        if main_count > 0:
-            main_menus[main_count-1].click()
-        main_text = main_menu.text
-        main_menu.click()
-        _custom_sleep()
-        menus[1].click()
-        _custom_sleep()
-        sub_count = 0
-        while True:
-            sub_menus = focus.find_elements(By.XPATH, './ul/li')
-            try:
-                sub_menu = sub_menus[sub_count]
-            except IndexError:
-                sub_menus[sub_count-1].click()
-                break
-            if sub_count > 0:
-                sub_menus[sub_count-1].click()
-            sub_text = sub_menu.text
-            sub_menu.click()
-            _custom_sleep()
-            menus[2].click()
-            _custom_sleep()
-            for option_menu in focus.find_elements(By.XPATH, './ul/li'):
-                option_text = option_menu.text
-                option_menu.click()
-                _custom_sleep()
-                #TODO : 리뷰갯수 가져오기
-                reviews = driver.find_element(By.CSS_SELECTOR, '.bqfP7vNY6H._22rZEz1TiA.N\\=a\\:rvs\\.optsearch').text.split('\n')[0]
-                print(f'{main_text}_{sub_text}_{option_text}', reviews.split('개')[0])
-                rtn.append([f'{main_text}_{sub_text}_{option_text}', reviews.split('개')[0]])
-                option_menu.click()
-            menus[1].click()
-            _custom_sleep()
-            sub_count += 1
-        menus[0].click()
-        _custom_sleep()
-        main_count += 1
+        reviews = driver.find_elements(By.CLASS_NAME, 'BnwL_cs1av')
+        for review in reviews:
+            outer_html = review.find_element(By.CLASS_NAME, '_2FXNMst_ak').get_attribute('innerHTML')
+            # BeautifulSoup 객체를 생성합니다.
+            soup = BeautifulSoup(outer_html, 'html.parser')
 
-    _save_excel(rtn)
+            # 모든 자손 요소들의 텍스트를 제거합니다.
+            for child in soup.descendants:
+                if child.string:
+                    first_child_text = child.string
+                    break
+            if first_child_text is not None:
+                counter[first_child_text] += 1
+                main_count += 1
+                if main_count == 1000:
+                    break
+        if main_count == 1000:
+            break
+        try :
+            pages = driver.find_elements(By.CSS_SELECTOR, '.UWN4IvaQza.N\\=a\\:rvs\\.page')
+        except NoSuchElementException as e:
+            break
+        for page in pages:
+            if page.text == str(new_page + 1):
+                page.click()
+                new_page += 1
+                _custom_sleep()
+                break
+        
+
+    # counter를 출력합니다.
+    for first_child_text, count in counter.items():
+        print(f'{first_child_text}: {count}')
+    result = [[first_child_text, count] for first_child_text, count in counter.items()]
+    _save_excel(result)
     driver.quit()
 
 if __name__ == "__main__":

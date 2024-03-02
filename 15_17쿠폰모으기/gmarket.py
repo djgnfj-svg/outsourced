@@ -77,8 +77,6 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
                 G_sale_price = None
             gmarket_rtn.append([G_normal_price, G_sale_price])
         except Exception as e:
-            if gmarket_rtn == []:
-                gmarket_rtn.append([None, None])
             return {"error": e, "gmarket_rtn": gmarket_rtn}
         _custom_sleep(5, 8)
     return gmarket_rtn

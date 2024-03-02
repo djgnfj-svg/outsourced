@@ -37,8 +37,6 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
 
             wemakeprice_rtn.append([W_normal_price, W_sale_price])
     except Exception as e:
-        if wemakeprice_rtn == []:
-            wemakeprice_rtn.append([None, None])            
         return {"error": e, "wemakeprice_rtn": wemakeprice_rtn}
     _custom_sleep(5, 10)
     return wemakeprice_rtn
