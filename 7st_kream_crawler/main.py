@@ -12,17 +12,22 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException, ElementNotInteractableException
 
+from selenium.webdriver.chrome.options import Options
 from ui import filter_setting
 
 def _driver_init():
-    options = webdriver.ChromeOptions()
+    options = Options()
     options.add_experimental_option("excludeSwitches", ["enable-logging"])
     # options.add_argument("headless")
-    current_directory = os.path.dirname(os.path.abspath(__file__))
-    chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
-    service = Service(executable_path=chrome_driver_path)
-    driver = webdriver.Chrome(options=options, service=service)
-    driver.implicitly_wait(5)
+    # current_directory = os.path.dirname(os.path.abspath(__file__))
+    # chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
+    # service = Service(executable_path=chrome_driver_path)
+    # 꺼지는거 방지
+    options.add_experimental_option("detach", True)
+    options.add_argument("disable-gpu")
+
+    driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(10)
     driver.maximize_window()
     return driver
 
@@ -63,6 +68,10 @@ def main(driver: webdriver.Chrome, count: int):
             print('더이상 상품이 없습니다.')
             break
         # 빠른배송
+        # 만약 temp의 class가 search_result_item search-keyword-collection 이면 continue
+        if temp.get_attribute('class') == 'search_result_item search-keyword-collection':
+            i += 1
+            continue
         try :
             quick_delivery = temp.find_element(By.XPATH, './div/a/div[2]/div[2]/div/span').text
         except:
@@ -322,11 +331,18 @@ if __name__ == '__main__':
     category_id = filter_setting()
     category_ids = ",".join(map(str, category_id))
     sort = sort_filter()
-    driver = _driver_init()
-    driver = _driver_login(driver)
-    driver.get(f'https://kream.co.kr/search?keyword={keyword}&shop_category_id={category_ids}&sort={sort}')
-    _custom_sleep(3,5)
-    result = main(driver, count)
+    try :
+        driver = _driver_init()
+        driver = _driver_login(driver)
+        driver.get(f'https://kream.co.kr/search?keyword={keyword}&shop_category_id={category_ids}&sort={sort}')
+        _custom_sleep(3,5)
+        result = main(driver, count)
+    except Exception as e:
+        #log.txt 파일에 에러 로그 저장
+        with open('log.txt', 'w') as f:
+            f.write(str(e))
+        driver.quit()
+        raise e
     print("크롤링 완료, 엑셀파일로 저장합니다.")
     _save_excel(result)
     print("저장 완료")
@@ -334,4 +350,4 @@ if __name__ == '__main__':
     driver.quit()
     
 # 실행파일 테스트
-# pyinstaller --onefile --debug=all --add-binary "chromedriver.exe;." main.py 
+# pyinstaller --onefile main.py 

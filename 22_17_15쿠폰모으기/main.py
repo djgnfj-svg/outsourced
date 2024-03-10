@@ -1,7 +1,7 @@
 import os
 import openpyxl
 
-from util import _driver_init
+from util import _custom_sleep, _driver_init
 from save import _save_excel
 
 from lotte import lotte
@@ -16,7 +16,7 @@ def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver):
 
 def set_urls():
     wb = openpyxl.load_workbook('result.xlsx')
-    ws = wb.active
+    ws = wb.active 
     lotte_urls = [ws.cell(i, 3).value for i in range(2, ws.max_row+1)]
     wemakeprice_urls = [ws.cell(i, 6).value for i in range(2, ws.max_row+1)]
     gmarket_urls = [ws.cell(i, 9).value for i in range(2, ws.max_row+1)]
@@ -66,6 +66,7 @@ def main():
     os.system('msg * "작업이 완료되었습니다."') 
 
 if __name__ == "__main__":
+    # driver = _driver_init()
     # try:
     main()
     # except Exception as e:

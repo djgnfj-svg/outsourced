@@ -16,10 +16,13 @@ def _driver_init():
     user_data = _get_secrets('Chrome')
     options = webdriver.ChromeOptions()
     options.add_argument("disable-gpu")
+    options.add_argument('--no-sandbox')
+    options.add_argument('--disable-dev-shm-usage')
     options.add_argument(f"--user-data-dir={user_data}")
+    options.add_experimental_option('excludeSwitches', ['enable-automation'])
     options.add_experimental_option("detach", True)
 
-    driver = webdriver.Chrome()
+    driver = webdriver.Chrome(options=options)
     driver.maximize_window()
     driver.implicitly_wait(8)
     return driver

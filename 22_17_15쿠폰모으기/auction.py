@@ -33,7 +33,11 @@ def auction(driver: webdriver.Chrome, auction_urls):
             if kind:
                 driver.find_element(By.CLASS_NAME, 'item_btn-confirm').click()
                 _custom_sleep(1,2)
-            driver.find_element(By.CLASS_NAME, 'btn_buy').click()
+            try :
+                driver.find_element(By.CLASS_NAME, 'btn_buy').click()
+            except NoSuchElementException:
+                auction_rtn.append(["품절", "품절"])
+                continue
             _custom_sleep(4,5)
 
             #TODO : 쿠폰 변경로직

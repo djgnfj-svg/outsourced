@@ -9,9 +9,9 @@ from login import lotte_log
 from util import _custom_sleep
 
 def lotte(driver: webdriver.Chrome, lotte_urls):
-    lotte_log(driver)
     try :
         lotte_rtn = []
+        lotte_log(driver)
         for url in lotte_urls:
             if url is None:
                 lotte_rtn.append([None, None])
@@ -76,28 +76,21 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
             _custom_sleep(2,3)
 
             # 할인가
-            try :
+            soup3 = BeautifulSoup(driver.page_source, 'html.parser')
+            if soup3.select_one('#stickyTopParent > div.productDetailTop > section.pd-priceAddDiscount > div > dl.pd-priceAddDiscount__list.type2 > dt > span'):
                 L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[4]/div/dl[2]/dt/span').text
-                L_sale_price = L_sale_price.replace('원', '').replace(',', '')
+                L_sale_price = int(L_sale_price.replace('원', '').replace(',', ''))
                 L_sale_price = int(L_sale_price)
-            except NoSuchElementException:
-                try :
-                    L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[4]/div/dl/dt/span').text
-                    L_sale_price = L_sale_price.replace('원', '').replace(',', '')
-                    L_sale_price = int(L_sale_price)
-                except NoSuchElementException:
-                    soup2 = BeautifulSoup(driver.page_source, 'html.parser')
-                    try:
-                        L_sale_price = soup2.select_one('#stickyTopParent > div:nth-child(2) > section:nth-child(2) > div > dl:nth-child(2) > dd > strong').text
-                        L_sale_price = L_sale_price.replace('원', '').replace(',', '')
-                        L_sale_price = int(L_sale_price)
-                    except (AttributeError, TypeError):
-                        try:
-                            L_sale_price = soup2.select_one('#stickyTopParent > div:nth-child(2) > section:nth-child(2) > div > dl:nth-child(1) > dd > strong').text
-                            L_sale_price = L_sale_price.replace('원', '').replace(',', '').replace('판매가', '')
-                            L_sale_price = int(L_sale_price)
-                        except (AttributeError, TypeError):
-                            L_sale_price = None
+            elif soup3.find('dd', class_='pd-price__info--benefitPrice'):
+                L_sale_price = driver.find_element(By.CLASS_NAME, 'pd-price__info--benefitPrice').find_element(By.CLASS_NAME, 'pd-price__info--number').text
+                L_sale_price = int(L_sale_price.replace('원', '').replace(',', ''))
+            else:
+                for i in soup3.find_all('string', class_='pd-price__info--number'):
+                    if "판매" in i.text:
+                        L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[2]/div/dl/dd/strong/span[1]').text
+                        L_sale_price = int(L_sale_price.replace('원', '').replace(',', '').replace('판매가', ''))
+                else:
+                    L_sale_price = None
             lotte_rtn.append([int(L_normal_price), L_sale_price])
     except Exception as e:
         return {"error": e, "lotte_rtn": lotte_rtn}
