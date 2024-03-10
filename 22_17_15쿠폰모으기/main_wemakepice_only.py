@@ -131,7 +131,10 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
                 #할인 리스트
                 sale_list = driver.find_elements(By.CLASS_NAME, 'info_wrap')[2:]
                 for sale in sale_list:
-                    is_on = sale.find_element(By.XPATH, './ul/li[1]/div/span/label').get_attribute('class')
+                    try :
+                        is_on = sale.find_element(By.XPATH, './ul/li[1]/div/span/label').get_attribute('class')
+                    except NoSuchElementException:
+                        continue
                     if is_on == 'chk_radio rdo_s':
                         sale.find_element(By.CLASS_NAME, 'chk_radio').click()
                         _custom_sleep(1, 2)
@@ -193,6 +196,7 @@ def main():
     except Exception as e:
         if isinstance(wemakeprice_rtn, dict) and 'wemakeprice_rtn' in wemakeprice_rtn:
             wemakeprice_rtn = wemakeprice_rtn['wemakeprice_rtn']
+        _wemakepice_save(wemakeprice_rtn)
         driver.quit()
         os.system('msg * "작업중 오류가 발생했습니다. 엑셀을 확인 하시고 다시 실행해 주세요"')
         raise e
