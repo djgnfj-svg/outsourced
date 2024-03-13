@@ -78,19 +78,25 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
             # 할인가
             soup3 = BeautifulSoup(driver.page_source, 'html.parser')
             if soup3.select_one('#stickyTopParent > div.productDetailTop > section.pd-priceAddDiscount > div > dl.pd-priceAddDiscount__list.type2 > dt > span'):
-                L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[4]/div/dl[2]/dt/span').text
-                L_sale_price = int(L_sale_price.replace('원', '').replace(',', ''))
-                L_sale_price = int(L_sale_price)
+                try:
+                    L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[4]/div/dl[2]/dt/span').text
+                except NoSuchElementException:
+                    L_sale_price = driver.find_element(By.CSS_SELECTOR, '#stickyTopParent > div.productDetailTop > section.pd-price > div > dl > dd > strong').text
+                L_sale_price = int(L_sale_price.replace('원', '').replace(',', '').replace('판매가', ''))
+
             elif soup3.find('dd', class_='pd-price__info--benefitPrice'):
                 L_sale_price = driver.find_element(By.CLASS_NAME, 'pd-price__info--benefitPrice').find_element(By.CLASS_NAME, 'pd-price__info--number').text
                 L_sale_price = int(L_sale_price.replace('원', '').replace(',', ''))
             else:
-                for i in soup3.find_all('string', class_='pd-price__info--number'):
+                #쿠폰가가 없을떄
+                for i in soup3.find_all('strong', class_='pd-price__info--number'):
                     if "판매" in i.text:
-                        L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[2]/div/dl/dd/strong/span[1]').text
-                        L_sale_price = int(L_sale_price.replace('원', '').replace(',', '').replace('판매가', ''))
+                        L_sale_price = int(i.text.replace('원', '').replace(',', '').replace('판매가', ''))
+                        break
                 else:
                     L_sale_price = None
+            if int(L_normal_price) == L_sale_price:
+                L_sale_price = None
             lotte_rtn.append([int(L_normal_price), L_sale_price])
     except Exception as e:
         return {"error": e, "lotte_rtn": lotte_rtn}

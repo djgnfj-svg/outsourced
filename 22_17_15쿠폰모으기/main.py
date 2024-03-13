@@ -11,9 +11,12 @@ from auction import auction
 
 def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver):
     _save_excel(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn)
-    driver.close()
-    driver.quit()
-
+    # 드라이버가 켜져있다면
+    try :
+        driver.close()
+        driver.quit()
+    except Exception as e:
+        pass
 def set_urls():
     wb = openpyxl.load_workbook('result.xlsx')
     ws = wb.active 
@@ -77,6 +80,3 @@ if __name__ == "__main__":
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole main.py
-    
-# 디버그
-# pyinstaller --onefile --noconsole --debug=all main.py

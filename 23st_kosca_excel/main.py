@@ -13,13 +13,13 @@ pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 # 셀레니움 기본 드리이버 초기화
 import time
 import random
-import json
 import openpyxl
 
 from bs4 import BeautifulSoup
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import NoSuchElementException
 
 def _driver_init():
     options = webdriver.ChromeOptions()
@@ -39,13 +39,9 @@ def _driver_init():
     return driver
 
 # 커스텀 함수
-def _custom_sleep(min=1, max=2.5):
+def _custom_sleep(min=1, max=2.2):
     time.sleep(random.uniform(min, max))
 
-def _get_secrets(name):
-    with open('user.json', 'r', encoding='utf-8') as f:
-        token = json.load(f)[name]
-    return token
 
 # 엑셀스타일
 def _style_excel(ws):
@@ -61,59 +57,91 @@ def _style_excel(ws):
     ws.auto_filter.add_sort_condition("A2:A1000")
 
 # 엑셀저장
-def _save_excel(result):
+def _save_excel(result, page):
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.append(['이름1', '이름2'])
+    ws.append(['상호', '대표자', '주소', '업종', '전화번호'])
     for r in result:
         ws.append(r)
 
     _style_excel(ws)
-    wb.save(f'result_{time.strftime("%Y%m%d_%H%M%S")}.xlsx')
+    wb.save(f'경기_{page}.xlsx')
 
 
 def main():
     driver = _driver_init()
-    driver.get("https://www.naver.com")
+    driver.get("https://www.kosca.or.kr/KS/KS020101.asp?area=00&Val=")
     _custom_sleep()
-    
-    rtn = []
-    # driver 설명
-    '''
-    driver.find_element(By.ID, "query")
-    driver.find_element(By.NAME, "query")
-    driver.find_element(By.CLASS_NAME, "query")
-    driver.find_element(By.CLASS_NAME, "query._search_input")
+    temp = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/form/table[1]/tbody/tr/td/table/tbody/tr[5]/td[2]/select/option[10]')
+    temp.click()
+    _custom_sleep()
 
-    driver.find_element(By.CSS_SELECTOR, "input#query")
-    '''
+    search = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/form/table[2]/tbody/tr/td[1]/input')
+    search.click()
 
-    #bs4 설명
-    '''
+    _custom_sleep(9000,9000)
 
-    html = driver.page_source
-    soup = BeautifulSoup(html, 'html.parser')
-
-    # find
-    soup.find('div', id='id')
-    soup.find('div', class_='class')
-    soup.find('div', class_='class1 class2')
-    soup.find('div', class_='class1 class2', id='id')
-
-    # select
-    soup.select('div.class')
-    soup.select('div.class1.class2')
-    soup.select('div.class1.class2#id')
-
-    # find_all
-    temp = soup.find_all('div', class_='class')
-    for t in temp:
-        print(t.text)
-
-    # select_one
-    temp = soup.select_one('div.class')
-    '''
-    _save_excel(rtn)
+    now_page = 32
+    if now_page == 1:
+        is_next = False
+    else:
+        is_next = True
+    while True:
+        rtn = []
+        comfuni_count = 1
+        while True:
+            comfunis = driver.find_elements(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[2]/tbody/tr/td/table/tbody/tr')
+            try:
+                comfuni = comfunis[comfuni_count]
+            except IndexError:
+                break
+            company_name = comfuni.find_element(By.XPATH, 'td[1]').text
+            representative = comfuni.find_element(By.XPATH, 'td[2]').text
+            address = comfuni.find_element(By.XPATH, 'td[3]').text
+            industry = comfuni.find_element(By.XPATH, 'td[4]').text
+            comfuni.click()
+            _custom_sleep(2,2.5)
+            
+            soup = BeautifulSoup(driver.page_source, 'html.parser')
+            if soup.find('font', face='Arial'):
+                number = "오류 링크 : " + driver.current_url
+            else:
+                number = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[5]/tbody/tr[2]/td[2]').text
+            if number == "세부공종":
+                number = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[6]/tbody/tr[2]/td[2]').text
+            if number == "세부공종":
+                number = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[7]/tbody/tr[2]/td[2]').text
+            if number == "세부공종":
+                number = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[8]/tbody/tr[2]/td[2]').text
+            driver.back()
+            _custom_sleep()
+            comfuni_count += 1
+            rtn.append([company_name, representative, address, industry, number])
+        _save_excel(rtn, now_page)
+        if is_next:
+            pages = driver.find_elements(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[3]/tbody/tr/td/font/table/tbody/tr/td[1]/a')
+        else :
+            pages = driver.find_elements(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[3]/tbody/tr/td/font/table/tbody/tr/td[3]/a')
+        for page in pages:
+            page_text=page.text.replace('[', '').replace(']', '')
+            if page_text == str(now_page + 1):
+                page.click()
+                _custom_sleep()
+                now_page += 1
+                break
+        else:
+            #첫페이지
+            if is_next:
+                driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[3]/tbody/tr/td/font/table/tbody/tr/td[2]/a/img').click()
+                now_page += 1
+                is_next = False
+            else:
+                try :
+                    driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/table[3]/tbody/tr/td/font/table/tbody/tr/td[4]/a/img').click()
+                    now_page += 1
+                except NoSuchElementException:
+                    break
+            _custom_sleep(3,4)
     driver.quit()
 if __name__ == "__main__":
     main()

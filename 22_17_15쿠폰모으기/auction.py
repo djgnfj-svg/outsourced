@@ -4,7 +4,7 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 
 from selenium.webdriver.common.by import By
-from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import NoSuchElementException, NoAlertPresentException
 
 from login import auction_log
 from util import _custom_sleep, extract_price
@@ -15,8 +15,8 @@ def is_valid_url(url):
 def auction(driver: webdriver.Chrome, auction_urls):
     if not auction_urls:
         return []
-    auction_log(driver)
     auction_rtn = []
+    auction_log(driver)
     for url in auction_urls:
         if not is_valid_url(url):
             auction_rtn.append([None, None])
@@ -38,6 +38,16 @@ def auction(driver: webdriver.Chrome, auction_urls):
             except NoSuchElementException:
                 auction_rtn.append(["품절", "품절"])
                 continue
+            #알람이 뜨면
+            try:
+                temp = driver.switch_to.alert
+                temp.accept()
+                auction_rtn.append(["품절", "품절"])
+                _custom_sleep(1,2)
+                continue
+            except NoAlertPresentException:
+                pass
+
             _custom_sleep(4,5)
 
             #TODO : 쿠폰 변경로직

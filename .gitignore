@@ -13,3 +13,6 @@ __pycache__/
 */*.xlsx
 
 */test_bot/
+
+*/23st_kosca_excel/*.xlsx
+/23st_kosca_excel/*/*.xlsx

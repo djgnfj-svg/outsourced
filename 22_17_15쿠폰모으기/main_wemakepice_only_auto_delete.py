@@ -29,7 +29,12 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
             try:
                 temp = driver.switch_to.alert
                 temp.accept()
-                wemakeprice_rtn.append(["품절", "품절", "품절", "품절"])
+                wb = openpyxl.load_workbook('wemakepice_result.xlsx')
+                ws = wb.active
+                # 2,4 에 옵션명
+                brand = ws.cell(excel_row+2, 3).value
+                wemakeprice_rtn.append(["품절", "품절", "품절", brand])
+                wb.close()
                 continue
             except NoAlertPresentException:
                 pass
@@ -56,6 +61,7 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
             soup = BeautifulSoup(driver.page_source, 'html.parser')
             driver.find_element(By.ID, '_itemSelbox').click()
             _custom_sleep(1, 2)
+            # 테스트 해야됨
             count = 1
             while True:
                 try:
@@ -99,7 +105,18 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
                     _custom_sleep(1, 2)
 
                 # 페이지 이동
-                driver.find_element(By.CLASS_NAME, 'btn_sys.red_big_xb.buy_s').click()
+                try :
+                    driver.find_element(By.CLASS_NAME, 'btn_sys.red_big_xb.buy_s').click()
+                except:
+                    try:
+                        temp = driver.switch_to.alert
+                        _custom_sleep(1, 2)
+                        wemakeprice_rtn.append([product_option, "품절", "품절", brand])
+                        count += 1
+                        temp.accept()
+                        continue
+                    except NoAlertPresentException:
+                        pass
                 _custom_sleep(3, 4)
                 soup = BeautifulSoup(driver.page_source, 'html.parser')
                 if soup.find('label', {'for': 'pw_info'}):

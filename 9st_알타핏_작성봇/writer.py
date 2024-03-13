@@ -58,11 +58,17 @@ def main(driver: webdriver.Chrome, URL):
         star = row[3].value
 
         WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.ID, 'subject')))
-        driver.find_element(By.ID, 'subject').send_keys(title)
+        try:
+            driver.find_element(By.ID, 'subject').send_keys(title)
+        except:
+            pass
         driver.find_element(By.ID, f'point{5-int(star)}').click()
         _custom_sleep(1,2)
         driver.switch_to.frame('content_IFRAME')
-        driver.find_element(By.ID, 'content_BODY').send_keys(content)
+        try:
+            driver.find_element(By.ID, 'content_BODY').send_keys(content)
+        except:
+            pass
         driver.switch_to.default_content()
         _custom_sleep(1,2)
         #driver.find_element(By.ID, 'writer').send_keys(id)

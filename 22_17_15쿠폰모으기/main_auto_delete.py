@@ -78,7 +78,4 @@ if __name__ == "__main__":
 
 
 # 실행파일 만들기
-# pyinstaller --onefile --noconsole main.py
-    
-# 디버그
-# pyinstaller --onefile --noconsole --debug=all main.py
+# pyinstaller --onefile --noconsole main_auto_delete.py

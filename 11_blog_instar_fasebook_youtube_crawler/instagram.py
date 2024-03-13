@@ -91,7 +91,7 @@ def instagram(driver, main_window, url):
                 post.click()
                 _custom_sleep(2, 3)
 
-                upload_date = driver.find_element(By.CLASS_NAME, '_aaqe').get_attribute('title')
+                upload_date = driver.find_element(By.CLASS_NAME, 'x1p4m5qa').get_attribute('title')
                 if compare_year(upload_date, int(main_window.year_combo.currentText())) == 2:
                     return rtn
                 elif compare_year(upload_date, int(main_window.year_combo.currentText())) == 3:
@@ -112,8 +112,10 @@ def instagram(driver, main_window, url):
                         except NoSuchElementException:
                             content_type = "사진"
                         
-                
-                content = driver.find_element(By.CLASS_NAME, '_a9zr').text
+                try :
+                    content = driver.find_element(By.CSS_SELECTOR, '._a9zj._a9zl._a9z5').find_element(By.CLASS_NAME, '_a9zr').text
+                except NoSuchElementException:
+                    content = "글없음"
                 
                 try :
                     likes = driver.find_element(By.CSS_SELECTOR, 'body > div.x1n2onr6.xzkaem6 > div.x9f619.x1n2onr6.x1ja2u2z > div > div.x1uvtmcs.x4k7w5x.x1h91t0o.x1beo9mf.xaigb6o.x12ejxvf.x3igimt.xarpa2k.xedcshv.x1lytzrv.x1t2pt76.x7ja8zs.x1n2onr6.x1qrby5j.x1jfb8zj > div > div > div > div > div.xb88tzc.xw2csxc.x1odjw0f.x5fp0pe.x1qjc9v5.xjbqb8w.x1lcm9me.x1yr5g0i.xrt01vj.x10y3i5r.xr1yuqi.xkrivgy.x4ii5y1.x1gryazu.x15h9jz8.x47corl.xh8yej3.xir0mxb.x1juhsu6 > div > article > div > div._ae65 > div > div > div._ae2s._ae3v._ae3w > section._ae5m._ae5n._ae5o > div > div > span > a > span > span').text
