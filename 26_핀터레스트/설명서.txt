@@ -1,0 +1,12 @@
+1. 윈도우 기준으로 아래의 명령어를 현재 폴더에서 실행해 주세요.
+python -m venv venv
+venv\Scripts\activate
+pip install openpyxl selenium requests beautifulsoup4
+pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
+
+2. vscode를 기준으로 ctrl + shift + p 를 눌러서 python:인터프리터 선택을 고릅니다.
+그리고 현 폴더에있는 venv에 Scripts에 python을 선택해주세요.
+
+3. ctrl + shift + ` 을 눌러서 새로운 터미널을 만들고 앞에 (venv) 라는 표시를 확인해 주세요.
+
+4. python main.py로 실행해 주세요
