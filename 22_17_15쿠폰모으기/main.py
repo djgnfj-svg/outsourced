@@ -1,7 +1,7 @@
 import os
 import openpyxl
 
-from util import _custom_sleep, _driver_init
+from util import _custom_sleep, _driver_init, _driver_restart
 from save import _save_excel
 
 from lotte import lotte
@@ -41,14 +41,17 @@ def main():
         if "error" in lotte_rtn:
             raise Exception(f"Error: {lotte_rtn['error']}, Result: {lotte_rtn['lotte_rtn']}")
 
+        driver = _driver_restart(driver)
         wemakeprice_rtn = wemakeprice(driver, wemakeprice_urls)
         if "error" in wemakeprice_rtn:
             raise Exception(f"Error: {wemakeprice_rtn['error']}, Result: {wemakeprice_rtn['wemakeprice_rtn']}")
         
+        driver = _driver_restart(driver)
         gmarket_rtn = gmarket(driver, gmarket_urls)
         if "error" in gmarket_rtn:
             raise Exception(f"Error: {gmarket_rtn['error']}, Result: {gmarket_rtn['gmarket_rtn']}")
 
+        driver = _driver_restart(driver)
         auction_rtn = auction(driver, auction_urls)
         if "error" in auction_rtn:
             raise Exception(f"Error: {auction_rtn['error']}, Result: {auction_rtn['action_rtn']}")

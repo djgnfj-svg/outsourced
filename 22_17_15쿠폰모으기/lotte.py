@@ -77,17 +77,29 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
 
             # 할인가
             soup3 = BeautifulSoup(driver.page_source, 'html.parser')
-            if soup3.select_one('#stickyTopParent > div.productDetailTop > section.pd-priceAddDiscount > div > dl.pd-priceAddDiscount__list.type2 > dt > span'):
+            items = soup3.find_all('dt', class_='pd-priceAddDiscount__listItem')
+            L_sale_price = None
+            if items:
+                for i in items:
+                    if "주문할인" in i.text:
+                        try:
+                            L_sale = i.find('span').text
+                        except AttributeError:
+                            L_sale = None
+                            break
+                        L_sale_price = int(L_sale.replace('원', '').replace(',', ''))
+                        break
+            if L_sale_price == None and soup3.select_one('#stickyTopParent > div.productDetailTop > section.pd-priceAddDiscount > div > dl.pd-priceAddDiscount__list.type2 > dt > span'):
                 try:
                     L_sale_price = driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[4]/div/dl[2]/dt/span').text
                 except NoSuchElementException:
                     L_sale_price = driver.find_element(By.CSS_SELECTOR, '#stickyTopParent > div.productDetailTop > section.pd-price > div > dl > dd > strong').text
                 L_sale_price = int(L_sale_price.replace('원', '').replace(',', '').replace('판매가', ''))
 
-            elif soup3.find('dd', class_='pd-price__info--benefitPrice'):
+            elif L_sale_price == None and soup3.find('dd', class_='pd-price__info--benefitPrice'):
                 L_sale_price = driver.find_element(By.CLASS_NAME, 'pd-price__info--benefitPrice').find_element(By.CLASS_NAME, 'pd-price__info--number').text
                 L_sale_price = int(L_sale_price.replace('원', '').replace(',', ''))
-            else:
+            elif L_sale_price == None:
                 #쿠폰가가 없을떄
                 for i in soup3.find_all('strong', class_='pd-price__info--number'):
                     if "판매" in i.text:
