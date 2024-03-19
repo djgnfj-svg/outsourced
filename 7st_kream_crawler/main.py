@@ -83,7 +83,7 @@ def main(driver: webdriver.Chrome, count: int):
         # 상품명
         title = temp.find_element(By.CLASS_NAME, 'name').text
         # 관심상품
-        wish = temp.find_element(By.CLASS_NAME, "wish_figure").text.replace(',', '')
+        wish = temp.find_element(By.CLASS_NAME, "wish_figure").text.replace(',', '').replace('만', '0000').replace(".", "")
         wish = int(wish) if wish != '' else 0
         # 스타일
         style = temp.find_element(By.CLASS_NAME, "review_figure").text.replace(',', '')
