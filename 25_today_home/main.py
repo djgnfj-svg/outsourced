@@ -74,10 +74,25 @@ def _save_excel(result):
 
 def main():
     driver = _driver_init()
-    driver.get("https://www.naver.com")
+    driver.get("https://campaign.naver.com/puppymap/")
     _custom_sleep()
+
+    maps = driver.find_elements(By.CLASS_NAME, "items")
+    for m in maps:
+        url = m.find_element(By.TAG_NAME, "a").get_attribute("href")
+        # 새탭에서 열기
+        driver.execute_script(f"window.open('{url}');")
+        # 탭전환
+        driver.switch_to.window(driver.window_handles[1])
+        _custom_sleep(2, 3)
+        # 작업
+        
+
+        driver.close()
+        driver.switch_to.window(driver.window_handles[0])        
+        _custom_sleep(2, 3)
+
     
-    rtn = []
     # driver 설명
     '''
     driver.find_element(By.ID, "query")

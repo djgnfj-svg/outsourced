@@ -17,6 +17,7 @@ def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver):
         driver.quit()
     except Exception as e:
         pass
+    
 def set_urls():
     wb = openpyxl.load_workbook('result.xlsx')
     ws = wb.active 
@@ -72,14 +73,7 @@ def main():
     os.system('msg * "작업이 완료되었습니다."') 
 
 if __name__ == "__main__":
-    # driver = _driver_init()
-    # try:
     main()
-    # except Exception as e:
-    #     os.system('msg * "작업중 오류가 발생했습니다. 엑셀을 확인 하시고 다시 실행해 주세요"')
-    # else:
-    #     os.system('msg * "작업이 완료되었습니다."')
-
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole main.py

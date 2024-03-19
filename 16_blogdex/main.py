@@ -96,7 +96,7 @@ def main():
             continue
         if url is None:
             continue
-        input_area = driver.find_element(By.CLASS_NAME, "chakra-input.css-jv515o")
+        input_area = driver.find_element(By.XPATH, "/html/body/div[1]/main/div/div/div/input")
         input_area.clear()
         _custom_sleep(0.5,1.5)
         input_area.send_keys(url)
@@ -105,34 +105,35 @@ def main():
         _custom_sleep(4.5,5.5)
 
         soup = BeautifulSoup(driver.page_source, 'html.parser')
-        title_error = soup.find('p', {'class': 'chakra-text css-ooeywe'})
+        title_error = soup.find('p', {'class': 'text-center font-semibold'})
         if title_error:
             rtn.append(["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", 'None'])
             continue
-        # 갱신 할지말지
-        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[1]/div/div[2]/div/div[2]/p[2]').text
+
+        last_updated = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div/span[2]').text
 
         if '시간' in last_updated or '분' in last_updated:
             pass
         elif '일' in last_updated and int(last_updated.split('일')[0]) > 7:
-            driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[1]/div/div[2]/div/div[1]/button').click()
+            driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/button').click()
             _custom_sleep(5,6)
         elif '개월' in last_updated or '년' in last_updated:
-            driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[1]/div/div[2]/div/div[1]/button').click()
+            driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/button').click()
             _custom_sleep(5,6)
 
-        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[1]/div/div[2]/div/div[2]/p[2]').text
-        blogname = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[1]/div[1]/div/div/div/p').text
-        created = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[1]/div[3]/div/div/p').text
-        total_visits = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[1]/div[5]/div/div/p').text
-        total_posts = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[4]/div[1]/div/div/p').text
-        total_subscribers = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[6]/div[1]/div/div/p').text
-        blog_index = driver.find_element(By.CLASS_NAME, 'css-cuhpa6').find_elements(By.TAG_NAME, 'text')[2].text
-        topic_index = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[3]/div[1]/div/div/p').text
-        total_index = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[3]/div[3]/div/div/p').text
-        highest_index = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]/div[3]/div[5]/div/div/p').text
-        blog_topic = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[4]/div[5]/div/div/p').text
-        optimization_figure = driver.find_element(By.XPATH, '//*[@id="__next"]/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[8]/div/div[2]/div[1]/p').text
+        last_updated = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div/span[2]').text
+        blogname = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[1]/div/div/p').text
+        created = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[2]/div/div/p').text
+        total_visits = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[3]/div/div/p').text
+        total_posts = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[1]/div/div/p').text
+        total_subscribers = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[5]/div[1]/div/div/p').text
+        
+        blog_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[2]/div').find_element(By.TAG_NAME, 'text').text
+        topic_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[1]/div/div/p').text
+        total_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[2]/div/div/p').text
+        highest_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[3]/div/div/p').text
+        blog_topic = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[3]/div/div/p').text
+        optimization_figure = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[7]/div/div[1]/p').text
 
         rtn.append([blogname, created, total_visits, total_posts, total_subscribers, blog_index, topic_index, total_index, highest_index, blog_topic, optimization_figure, last_updated])
     _save_excel(rtn)
@@ -144,8 +145,3 @@ if __name__ == "__main__":
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole main.py
-## 드라이버 포함일떄
-# pyinstaller --onefile --noconsole --add-binary "chromedriver.exe;." main.py
-
-# 실행파일 테스트
-# pyinstaller --onefile --noconsole --debug=all main.py

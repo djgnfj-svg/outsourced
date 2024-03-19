@@ -40,7 +40,7 @@ def _driver_init():
     return driver
 
 # 커스텀 함수
-def _custom_sleep(min=1.5, max=2.7):
+def _custom_sleep(min=2.3, max=2.8):
     time.sleep(random.uniform(min, max))
 
 def _get_secrets(name):
@@ -84,10 +84,14 @@ def main():
     search = driver.find_element(By.XPATH, '/html/body/table[3]/tbody/tr[1]/td/table/tbody/tr/td[2]/table/tbody/tr/td/table/tbody/tr/td/table/tbody/tr[2]/td/table/tbody/tr[3]/td/table/tbody/tr/td/table/tbody/tr/td/form/table[2]/tbody/tr/td[1]/input')
     search.click()
 
-    _custom_sleep(60,60)
 
-    now_page = 1
-    is_next = True
+    _custom_sleep(60,60)
+    _custom_sleep()
+    now_page = 166
+    if now_page == 1:
+        is_next = True
+    else:
+        is_next = False
     while True:
         rtn = []
         comfuni_count = 1
@@ -102,7 +106,7 @@ def main():
             address = comfuni.find_element(By.XPATH, 'td[3]').text
             industry = comfuni.find_element(By.XPATH, 'td[4]').text
             comfuni.click()
-            _custom_sleep(2,2.5)
+            _custom_sleep()
             
             soup = BeautifulSoup(driver.page_source, 'html.parser')
             if soup.find('font', face='Arial'):
@@ -143,8 +147,9 @@ def main():
                     now_page += 1
                 except NoSuchElementException:
                     break
-            _custom_sleep(3,4)
+            _custom_sleep()
     driver.quit()
+    print("완료")
 if __name__ == "__main__":
     main()
 

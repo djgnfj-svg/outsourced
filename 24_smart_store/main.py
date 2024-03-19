@@ -4,7 +4,7 @@ import openpyxl
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import NoSuchElementException, ElementNotInteractableException
 
 from bs4 import BeautifulSoup
 
@@ -53,7 +53,11 @@ def clean_text(text):
     return ''.join(c for c in text if isinstance(c, str) and (c.isprintable() or c.isspace()))
 
 def main():
-    url = 'https://smartstore.naver.com/honey-tips/products/4878313945'
+    url = 'https://brand.naver.com/iope/products/5548614896'
+
+    is_brand = False
+    if "brand.naver.com" in url:
+        is_brand = True
 
     driver = _driver_init()
     driver.get(url)
@@ -92,8 +96,16 @@ def main():
                 _custom_sleep()
                 break
         else:
+            if is_brand:
+                try:
+                    driver.find_element(By.CLASS_NAME, 'fAUKm1ewwo._2Ar8-aEUTq._nlog_click._nlog_impression_element').click()
+                    _custom_sleep()
+                    new_page += 1
+                    continue
+                except ElementNotInteractableException as e:
+                    break
             break
-        
+                
     _save_excel(rtn)
     driver.quit()
 

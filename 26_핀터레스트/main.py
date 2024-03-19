@@ -79,7 +79,6 @@ def main():
                 continue
             post_url = post.get_attribute('href')
             secret_driver.get(post_url)
-            # driver.execute_script(f"window.open('{post_url}')")
             _custom_sleep()
 
             soup = BeautifulSoup(secret_driver.page_source, 'html.parser')
