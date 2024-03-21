@@ -40,8 +40,8 @@ def _driver_init():
     options.add_experimental_option('useAutomationExtension', True)
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
     # 로봇 아님
-    user_data = _get_secrets('Chrome')
-    options.add_argument(f"user-data-dir={user_data}")
+    # user_data = _get_secrets('Chrome')
+    # options.add_argument(f"user-data-dir={user_data}")
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3")
 
     options.add_argument("disable-blink-features=AutomationControlled")
@@ -115,8 +115,8 @@ def login(driver):
     _custom_sleep(1, 2)
 
 def main():
-    keyword = input("키워드를 입력해 주세요.")
-    end_page = int(input("몇 페이지까지 크롤링 하시겠습니까(페이지당 15개)? 숫자만 입력해 주세요."))
+    keyword = input("키워드를 입력해 주세요 :")
+    end_page = int(input("몇 페이지까지 크롤링 하시겠습니까(페이지당 15개)? 숫자만 입력해 주세요 :"))
     driver = _driver_init()
     driver.get("https://cafe.naver.com/malltail?iframe_url=/MyCafeIntro.nhn%3Fclubid=21820768")
     _custom_sleep()
@@ -143,8 +143,6 @@ def main():
         driver.switch_to.frame('cafe_main')
         posts = driver.find_elements(By.CLASS_NAME, 'inner_list')
         for post in posts:
-            if now_page < 23:
-                break
             soup = BeautifulSoup(post.get_attribute('innerHTML'), 'html.parser')
             if soup.find('a', class_='cmt') is None:
                 continue
