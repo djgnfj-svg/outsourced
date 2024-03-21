@@ -157,8 +157,11 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
                         _custom_sleep(1, 2)
                         break
                 #적용하기
-                driver.find_element(By.CLASS_NAME, 'btn_sys.red_b').click()
-                _custom_sleep(1, 2)
+                try :
+                    driver.find_element(By.CLASS_NAME, 'btn_sys.red_b').click()
+                    _custom_sleep(1, 2)
+                except NoSuchElementException:
+                    pass
                 
                 driver.switch_to.window(current_window_handle)
                 _custom_sleep(1, 2)
@@ -227,4 +230,4 @@ if __name__ == "__main__":
 
 
 # 실행파일 만들기
-# pyinstaller --onefile --noconsole main_wemakepice_only.py
+# pyinstaller --onefile --noconsole main_wemakepice_only_auto_delete.py
