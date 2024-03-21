@@ -3,7 +3,7 @@
 cd 새폴더
 python -m venv venv
 venv\Scripts\activate
-pip install openpyxl selenium requests beautifulsoup4
+pip install openpyxl selenium requests beautifulsoup4 pyinstaller
 pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
 
@@ -22,7 +22,6 @@ def _driver_init():
     options = webdriver.ChromeOptions()
     options.add_argument("--disable-blink-features=AutomationControlled")  # 로봇이 아니라는 옵션 설정
     options.add_argument("disable-gpu")
-    options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
     
     options.add_experimental_option("excludeSwitches", ["enable-logging"])
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -73,6 +72,7 @@ def main():
     lank = 1
     today = time.strftime("%Y%m%d")
     rtn = []
+    page_count = 0
     while True:
         post_count = 0
         while True:
@@ -86,6 +86,7 @@ def main():
                     continue
             except IndexError:
                 break
+
             # post로 포커스 이동
             driver.execute_script("arguments[0].scrollIntoView();", post)
             post.find_element(By.CLASS_NAME, 'place_bluelink').click()
@@ -93,6 +94,7 @@ def main():
             driver.switch_to.default_content()
             driver.switch_to.frame(driver.find_element(By.ID, "entryIframe"))
             _custom_sleep()
+
 
             soup2 = BeautifulSoup(driver.page_source, 'html.parser')
             page_404 = soup2.find('div', {'class': 'FYvSc'})
@@ -102,6 +104,16 @@ def main():
                 continue
 
             title = driver.find_element(By.CLASS_NAME, 'Fc1rA').text
+            # 만약 이전에 눌렀던것과 같은것이 있다면 새로고침이후 페이지 이동
+            if len(rtn) > 1 and rtn[-1][3] == driver.find_element(By.CLASS_NAME, 'Fc1rA').text:
+                driver.refresh()
+                _custom_sleep(4,5)
+                for _ in range(page_count):
+                    driver.switch_to.default_content()
+                    driver.switch_to.frame(driver.find_element(By.ID, "searchIframe"))
+                    driver.find_elements(By.CLASS_NAME, 'eUTV2')[-1].click()
+                    _custom_sleep(4,5)
+                continue
             _custom_sleep()
             soup = BeautifulSoup(driver.page_source, 'html.parser')
             # 홈페이지 링크를 찾습니다.
@@ -124,6 +136,7 @@ def main():
         if next_page.get_attribute('aria-disabled') == 'true':
             break
         next_page.click()
+        page_count += 1
         _custom_sleep(4,5)
     _save_excel(rtn, keyword)
     driver.quit()
@@ -132,4 +145,4 @@ if __name__ == "__main__":
 
 
 # 실행파일 만들기
-# pyinstaller --onefile main.py
+# pyinstaller main.py
