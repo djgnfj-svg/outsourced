@@ -4,7 +4,7 @@
 cd 새폴더
 python -m venv venv
 venv\Scripts\activate
-pip install openpyxl selenium requests beautifulsoup4
+pip install openpyxl selenium requests beautifulsoup4 pyinstaller
 pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
 

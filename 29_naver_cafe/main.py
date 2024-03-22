@@ -167,7 +167,7 @@ def main():
 
             comments = comment_area.find_elements(By.XPATH, './li')
             for comment in comments:
-                if 'https' in comment.text and 'https://open.kakao.com' not in comment.text:
+                if ('https' in comment.text or 'http' in comment.text) and 'https://open.kakao.com' not in comment.text:
                     rtn.append([keyword, driver.current_url, comment.text])
 
             driver.close()

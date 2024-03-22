@@ -23,18 +23,20 @@ print("프로그램을 시작합니다.")
 start_time = time.time()
 
 
-# 셀레니움 웹 드라이버 생성
 options = webdriver.ChromeOptions()
+# 자기 크롬으로
+# user_data = _get_secrets('Chrome')
+# options.add_argument(f"user-data-dir={user_data}")
+
+# options.add_argument("headless")
 options.add_experimental_option("excludeSwitches", ["enable-logging"])
-options.add_experimental_option("detach", True)
+options.add_argument("disable-gpu")
+options.add_experimental_option('useAutomationExtension', False)
 
-# 현재 스크립트의 위치를 기준으로 Chrome 드라이버의 상대 경로 설정
-current_directory = os.path.dirname(os.path.abspath(__file__))
-chrome_driver_path = os.path.join(current_directory, 'chromedriver.exe')
+driver = webdriver.Chrome(options=options)
 
-service = Service(executable_path=chrome_driver_path)
-driver = webdriver.Chrome(service=service, options=options)
-
+driver.implicitly_wait(8)
+driver.maximize_window()
 
 # 로그인 페이지로 이동
 driver.get("http://dealer.okay-rent.co.kr/auth/login")
