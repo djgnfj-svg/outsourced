@@ -24,7 +24,7 @@ def _driver_init():
 
     driver = webdriver.Chrome(options=options)
     driver.maximize_window()
-    driver.implicitly_wait(8)
+    driver.implicitly_wait(15)
     return driver
 
 def _driver_restart(driver):

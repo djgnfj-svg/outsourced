@@ -11,12 +11,6 @@ from auction import auction
 
 def finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver):
     _save_excel(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn)
-    # 드라이버가 켜져있다면
-    try :
-        driver.close()
-        driver.quit()
-    except Exception as e:
-        pass
     
 def set_urls():
     wb = openpyxl.load_workbook('result.xlsx')
@@ -68,9 +62,14 @@ def main():
             auction_rtn = auction_rtn['auction_rtn']
         finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver)
         os.system('msg * "작업중 오류가 발생했습니다. 엑셀을 확인 하시고 다시 실행해 주세요"')
+        driver.close()
+        driver.quit() 
+
         raise e
     finalize(lotte_rtn, wemakeprice_rtn, gmarket_rtn, auction_rtn, driver)
-    os.system('msg * "작업이 완료되었습니다."') 
+    os.system('msg * "작업이 완료되었습니다."')
+    driver.close()
+    driver.quit() 
 
 if __name__ == "__main__":
     main()
