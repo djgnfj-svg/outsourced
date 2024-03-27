@@ -3,8 +3,9 @@ import time
 import random
 
 from selenium import webdriver
+from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
 
-def _custom_sleep(min=2, max=4):
+def _custom_sleep(min=1, max=2):
     time.sleep(random.uniform(min, max))
 
 def _get_secrets(name):
@@ -12,15 +13,18 @@ def _get_secrets(name):
         token = json.load(f)[name]
     return token
 
+
 def _driver_init():
-    user_data = _get_secrets('Chrome')
     options = webdriver.ChromeOptions()
+    user_data = _get_secrets('Chrome')
+    options.add_argument(f"--user-data-dir={user_data}")
     options.add_argument("disable-gpu")
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-dev-shm-usage')
-    options.add_argument(f"--user-data-dir={user_data}")
     options.add_experimental_option('excludeSwitches', ['enable-automation'])
     options.add_experimental_option("detach", True)
+
+    options.set_capability("pageLoadStrategy", "eager")
 
     driver = webdriver.Chrome(options=options)
     driver.maximize_window()

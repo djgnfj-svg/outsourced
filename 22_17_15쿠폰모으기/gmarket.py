@@ -20,7 +20,7 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
             gmarket_rtn.append([None, None])
             continue
         driver.get(url)
-        _custom_sleep(5,6)
+        _custom_sleep(2, 3)
 
         try:
             temp = driver.switch_to.alert
@@ -29,13 +29,14 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
             continue
         except NoAlertPresentException:
             pass
+
         #판매종료 확인
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         title_error = soup.select_one('.price_real.text__soldout')
-
         if title_error:
             gmarket_rtn.append(["품절", "품절"])
             continue
+
         try :
             is_origin = driver.find_elements(By.XPATH, '//*[@id="itemcase_basic"]/div[1]/div')
             is_original = driver.find_element(By.XPATH, f'//*[@id="itemcase_basic"]/div[1]/div[{len(is_origin)}]/span[2]')
@@ -47,21 +48,20 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
             else :
                 G_normal_price = extract_price(driver.find_element(By.XPATH, f'//*[@id="itemcase_basic"]/div[1]/div[{len(is_origin)}]/span[2]/strong'))
 
-            #TODO : kind 클릭
+            #kind 클릭
             soup3 = BeautifulSoup(driver.page_source, 'html.parser')
             kind = soup3.select_one('.bt_coupoon')
             if not kind:
                 driver.find_element(By.XPATH, '//*[@id="noOptionSelectDiv"]/button').click()
-                _custom_sleep(1,2)
+                _custom_sleep()
             driver.find_element(By.CLASS_NAME, 'bt_coupoon').click()
-            _custom_sleep(1,2)
+            _custom_sleep()
 
 
             #TODO: 쿠폰 변경로직
             try:
                 coupon = driver.find_element(By.XPATH, '//*[@id="gCouponList"]/ul/li[1]')
             except NoSuchElementException:
-                # 쿠폰이 없음
                 pass
             else :
                 # 쿠폰이 있음
@@ -69,7 +69,7 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
                     coupon.find_element(By.XPATH, './div[2]/span[1]/button').click()
                 else:
                     coupon.find_element(By.XPATH, './div[1]/div/label').click()
-                _custom_sleep(1,2)
+                _custom_sleep()
             driver.find_element(By.CLASS_NAME, 'button.button__apply').click()
             try:
                 G_sale_price = extract_price(driver.find_element(By.CSS_SELECTOR, '#coreTotalPrice'))
@@ -78,5 +78,4 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
             gmarket_rtn.append([G_normal_price, G_sale_price])
         except Exception as e:
             return {"error": e, "gmarket_rtn": gmarket_rtn}
-        _custom_sleep(5, 8)
     return gmarket_rtn

@@ -10,6 +10,11 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
+
+import pyperclip
+
 def _get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]
@@ -21,8 +26,8 @@ def _custom_sleep(min=1, max=2.5):
 def _driver_init():
     options = webdriver.ChromeOptions()
     # 자기 크롬으로
-    user_data = _get_secrets('Chrome')
-    options.add_argument(f"user-data-dir={user_data}")
+    # user_data = _get_secrets('Chrome')
+    # options.add_argument(f"user-data-dir={user_data}")
 
     options.add_argument("--disable-blink-features=AutomationControlled")  # 로봇이 아니라는 옵션 설정
     options.add_argument("disable-gpu")
@@ -63,6 +68,25 @@ def _save_excel(result, count):
 
 def clean_text(text):
     return re.sub(r'[\\\/\?\*\[\]]+', '', text)
+def login(driver): 
+    id = _get_secrets("ID")
+    pw = _get_secrets("PW")
+    if id == None or pw == None:
+        raise
+    driver.find_element(By.ID, 'id').click()
+    pyperclip.copy(id)
+    actions = ActionChains(driver)
+    actions.key_down(Keys.CONTROL).send_keys('v').key_up(Keys.CONTROL).perform()
+    _custom_sleep(3,4)
+
+    driver.find_element(By.ID, 'pw').click()
+    pyperclip.copy(pw)
+    actions = ActionChains(driver)
+    actions.key_down(Keys.CONTROL).send_keys('v').key_up(Keys.CONTROL).perform()
+
+    _custom_sleep()
+    driver.find_element(By.CLASS_NAME, 'btn_login').click()
+    _custom_sleep(4,5)
 
 def main():
     main_count = 0
@@ -82,6 +106,7 @@ def main():
         driver.execute_script(f"window.open('{url}');")
         driver.switch_to.window(driver.window_handles[1])
         _custom_sleep(6, 7)
+        login(driver)
         
         # 작업
         rtn = []
@@ -146,8 +171,6 @@ def main():
             driver.switch_to.default_content()
             post_count += 1
             _custom_sleep()
-            if post_count > 3:
-                break
         _save_excel(rtn, str(main_count+1)+"번째")
         os.system(f"msg * {main_count+1} / {len(maps)}번째 완료, 메모리 초기화를 위해서 20초뒤에 크롬을 재시작합니다.")
 
