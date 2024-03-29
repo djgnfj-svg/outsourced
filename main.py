@@ -49,10 +49,10 @@ def _get_secrets(name):
 
 # 엑셀스타일
 def _style_excel(ws):
-    # for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=2, max_col=3):
-    #     for cell in row:
-    #         cell.hyperlink = cell.value
-    #         cell.style = "Hyperlink"
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=8, max_col=9):
+        for cell in row:
+            cell.hyperlink = cell.value
+            cell.style = "Hyperlink"
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
         for cell in row:
             cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))

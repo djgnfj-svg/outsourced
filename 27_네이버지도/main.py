@@ -47,6 +47,10 @@ def _driver_init():
 
 # 엑셀스타일
 def _style_excel(ws):
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=9, max_col=9):
+        for cell in row:
+            cell.hyperlink = cell.value
+            cell.style = "Hyperlink"
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
         for cell in row:
             cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
@@ -58,8 +62,10 @@ def _style_excel(ws):
 def _save_excel(result, count):
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.append(["상호", "부제목", "방문자리뷰수", "블로그리뷰수", "별점", "주소", "연락처", "특징"])
+    ws.append(["상호", "부제목", "방문자리뷰수", "블로그리뷰수", "별점", "주소", "연락처", "특징", "홈페이지"])
     for r in result:
+        # Remove illegal characters before appending
+        r = [re.sub(r'[^\x09\x0A\x0D\x20-\x7E\x85\xA0-\uD7FF\uE000-\uFFFD]', '', s) if isinstance(s, str) else s for s in r]
         ws.append(r)
 
     _style_excel(ws)
@@ -68,7 +74,15 @@ def _save_excel(result, count):
 
 def clean_text(text):
     return re.sub(r'[\\\/\?\*\[\]]+', '', text)
+
 def login(driver): 
+    _custom_sleep()
+    taps = driver.find_elements(By.CLASS_NAME, 'menu_item')
+    for tap in taps:
+        if "로그인" in tap.text:
+            tap.click()
+            break
+    _custom_sleep()
     id = _get_secrets("ID")
     pw = _get_secrets("PW")
     if id == None or pw == None:
@@ -86,11 +100,13 @@ def login(driver):
 
     _custom_sleep()
     driver.find_element(By.CLASS_NAME, 'btn_login').click()
-    _custom_sleep(4,5)
+    os.system("msg * 로그인 완료했습니다. 60초뒤에 작업을 시작합니다. 다른 인증창이있다면 수동으로 인증해주세요.")
+    _custom_sleep(60,60)
 
 def main():
     main_count = 0
     while True:
+        # 로그인 탭으로 전환
         driver = _driver_init()
         driver.get("https://campaign.naver.com/puppymap/")
         _custom_sleep()
@@ -143,9 +159,13 @@ def main():
             sub_title = soup.find('div', class_="rt2Wo")
             sub_title = clean_text(sub_title.text) if sub_title else None
 
+            main_page = soup.find('a', {'class': 'place_bluelink CHmqa'})
+            if main_page is not None and "youtube" not in main_page['href'] and "blog" not in main_page['href'] and "cafe" not in main_page['href'] and "instagram" not in main_page['href'] and "facebook" not in main_page['href'] and "naver" not in main_page['href']:
+                page_url = main_page['href']
+            else:
+                page_url = ""
             temp = soup.find('div', class_="dAsGb")
             spans = temp.find_all('span') if temp else []
-            
             blog_review_count = None
             visitor_review_count = None
             star_count = None
@@ -167,10 +187,9 @@ def main():
             features = soup.find('div', class_="xPvPE")
             features = clean_text(features.text) if features else None
                         
-            rtn.append([title, sub_title, visitor_review_count, blog_review_count, star_count, address, contact, features])
+            rtn.append([title, sub_title, visitor_review_count, blog_review_count, star_count, address, contact, features, page_url])
             driver.switch_to.default_content()
             post_count += 1
-            _custom_sleep()
         _save_excel(rtn, str(main_count+1)+"번째")
         os.system(f"msg * {main_count+1} / {len(maps)}번째 완료, 메모리 초기화를 위해서 20초뒤에 크롬을 재시작합니다.")
 

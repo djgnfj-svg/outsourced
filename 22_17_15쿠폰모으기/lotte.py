@@ -76,34 +76,34 @@ def lotte(driver: webdriver.Chrome, lotte_urls):
             # driver.find_element(By.XPATH, '//*[@id="stickyTopParent"]/div[2]/section[3]/div/button').click()
             _custom_sleep()
             print("Test1")
-            element = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.CLASS_NAME, 'pd-priceCouponBtn__item')))
-            print("Test2")
-            element.click()
-            _custom_sleep()
-            try:
-                text = driver.find_element(By.XPATH, '//*[@id="promSuggestTxt"]').text
-                if "완료" in text:
-                    pass
-                else:
-                    wait = WebDriverWait(driver, 10)  # 10초 동안 대기
-                    print("Test3")
-                    _custom_sleep(2,3)
-                    element = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/h2/div/div[2]/div')))
-                    element.click()
-                    print("Test4")
-                    _custom_sleep()
-                    soup3 = BeautifulSoup(driver.page_source, 'html.parser')
-                    temp = soup3.select_one('#modals-container > div:nth-child(2) > div > div.v--modal-box.popRound.small > div > div.fixingBtn > div > button:nth-child(1) > span')
-                    if temp:
-                        element = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, '//*[@id="modals-container"]/div[2]/div/div[2]/div/div[2]/div/button[1]/span')))
+            if soup.find('button', class_='pd-priceCouponBtn__item'):
+                element = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.CLASS_NAME, 'pd-priceCouponBtn__item')))
+                print("Test2")
+                element.click()
+                _custom_sleep()
+                try:
+                    text = driver.find_element(By.XPATH, '//*[@id="promSuggestTxt"]').text
+                    if "완료" in text:
+                        pass
+                    else:
+                        wait = WebDriverWait(driver, 10)  # 10초 동안 대기
+                        print("Test3")
+                        _custom_sleep(2,3)
+                        element = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/h2/div/div[2]/div')))
                         element.click()
+                        print("Test4")
                         _custom_sleep()
-            except NoSuchElementException:
-                pass
-            #쿠폰적용 완료버튼
-            driver.find_element(By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/div[3]/div/button').click()
-            _custom_sleep()
-
+                        soup3 = BeautifulSoup(driver.page_source, 'html.parser')
+                        temp = soup3.select_one('#modals-container > div:nth-child(2) > div > div.v--modal-box.popRound.small > div > div.fixingBtn > div > button:nth-child(1) > span')
+                        if temp:
+                            element = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.XPATH, '//*[@id="modals-container"]/div[2]/div/div[2]/div/div[2]/div/button[1]/span')))
+                            element.click()
+                            _custom_sleep()
+                except NoSuchElementException:
+                    pass
+                #쿠폰적용 완료버튼
+                driver.find_element(By.XPATH, '//*[@id="modals-container"]/div/div/div[2]/div/div[3]/div/button').click()
+                _custom_sleep()
             # 할인가
             L_sale_price = _sale_price(driver, L_normal_price)
             lotte_rtn.append([int(L_normal_price), L_sale_price])

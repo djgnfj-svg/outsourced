@@ -6,6 +6,7 @@ import os
 import re
 
 from datetime import datetime, timedelta
+from bs4 import BeautifulSoup
 
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
@@ -100,7 +101,21 @@ def main(driver: webdriver.Chrome, count: int):
             count = 4
         except:
             count = 3
-
+        
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        button = soup.find('button', class_='display_button xlarge gray_filled disabled block')
+        if button is not None and "일시" in button.text:
+            i += 1
+            driver.close()
+            driver.switch_to.window(driver.window_handles[0])
+            continue
+        option = soup.find('div', class_='detail-size')
+        if option is not None and "옵션 선택" in option.text:
+            i += 1
+            driver.close()
+            driver.switch_to.window(driver.window_handles[0])
+            continue
+                    
         model_number = driver.find_element(By.XPATH, f'//*[@id="wrap"]/div[4]/div[1]/div[1]/div[2]/div/div[1]/div[{count}]/div/dl/div[3]/div[2]').text
         
         # 보관가능여부

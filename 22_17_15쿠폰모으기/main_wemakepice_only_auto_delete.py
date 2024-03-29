@@ -79,30 +79,39 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
                     wemakeprice_rtn.append([product_option, "품절", "품절", brand])
                     count += 1
                     continue
-
                 option.click()
                 wb.close()
         
                 _custom_sleep(3, 4)
                 # 옵션이 있을경우
-                soup = BeautifulSoup(driver.page_source, 'html.parser')
-                if soup.find('div', {'id': '_optionSelbox', 'style': lambda value: value != 'display:none;'}):
-                    driver.find_element(By.ID, '_optionSelbox').click()
-                    _custom_sleep(1, 2)
-                    _custom_options = driver.find_elements(By.XPATH, '//*[@id="_optionSelbox"]/div/div/div[2]/dl/dd/ul/li')
-                    for _custom_option in _custom_options:
-                        if "품절" in _custom_option.text:
-                            continue
+                try :
+                    soup = BeautifulSoup(driver.page_source, 'html.parser')
+                    if soup.find('div', {'id': '_optionSelbox', 'style': lambda value: value != 'display:none;'}):
+                        driver.find_element(By.ID, '_optionSelbox').click()
+                        _custom_sleep(1, 2)
+                        _custom_options = driver.find_elements(By.XPATH, '//*[@id="_optionSelbox"]/div/div/div[2]/dl/dd/ul/li')
+                        for _custom_option in _custom_options:
+                            if "품절" in _custom_option.text:
+                                continue
+                            else:
+                                _custom_option.click()
+                                break
                         else:
-                            _custom_option.click()
-                            break
-                    else:
-                        print("모든 옵션 품절")
+                            wemakeprice_rtn.append([product_option, "품절", "품절", brand])
+                            count += 1
+                            continue
+                        wb.close()
+                        _custom_sleep(1, 2)
+                except:
+                    try:
+                        temp = driver.switch_to.alert
+                        _custom_sleep(1, 2)
                         wemakeprice_rtn.append([product_option, "품절", "품절", brand])
                         count += 1
+                        temp.accept()
                         continue
-                    wb.close()
-                    _custom_sleep(1, 2)
+                    except NoAlertPresentException:
+                        pass
 
                 # 페이지 이동
                 try :
@@ -164,7 +173,6 @@ def wemakeprice(driver: webdriver.Chrome, wemakeprice_urls):
                     pass
                 
                 driver.switch_to.window(current_window_handle)
-                _custom_sleep(1, 2)
 
                 try:
                     W_sale_price = extract_price(driver.find_element(By.ID, 'lastPrice'))
