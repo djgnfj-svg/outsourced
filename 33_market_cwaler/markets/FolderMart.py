@@ -1,0 +1,41 @@
+import requests
+
+from bs4 import BeautifulSoup
+from drvier_utils import _driver_init
+from excel_utils import _save_excel
+from utils import _custom_sleep, url_classification
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+def FolderMart():
+    abc_urls = url_classification('폴더', 'folderstyle.com')
+    shop = '폴더'
+
+    driver = _driver_init()
+    rtn = []
+    for url in abc_urls:
+        driver.get(url)
+        wait = WebDriverWait(driver, 10)
+        wait.until(EC.presence_of_element_located((By.ID, 'devBrandName')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'top__info__header--title')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'headquarters--discount')))
+        # 로딩을 위한 대기명령
+        _custom_sleep()
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        brand = soup.find('span', id='devBrandName').text
+        style_code = soup.find('h3', class_='top__info__header--title').text.split('/')[-1]
+        cost = driver.find_element(By.CLASS_NAME, 'headquarters--discount').text
+
+        options = []
+        driver.find_element(By.CLASS_NAME, 'custom-select__view__title').click()
+        _custom_sleep()
+        option_list_element = driver.find_elements(By.CLASS_NAME, 'custom-select__view__option')[1:]
+        for option in option_list_element:
+            if "품절" not in option.text:
+                options.append(option.text)
+        rtn.append([brand, style_code, cost, shop, url] + options)
+    driver.quit()
+    _save_excel(rtn, '폴더')
+    return rtn

@@ -10,21 +10,26 @@ def _style_excel(ws):
     #     for cell in row:
     #         cell.hyperlink = cell.value
     #         cell.style = "Hyperlink"
-    for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
-        for cell in row:
-            cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
-    ws.auto_filter.ref = ws.dimensions
-    ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
-    ws.auto_filter.add_sort_condition("A2:A1000")
+    # for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
+    #     for cell in row:
+    #         cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
+    # ws.auto_filter.ref = ws.dimensions
+    # ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
+    # ws.auto_filter.add_sort_condition("A2:A1000")
+    pass
 
 # 엑셀저장
-def _save_excel(result):
+def _save_excel(result, tap_name:str):
     wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.append(['이름1', '이름2'])
+    if tap_name not in wb.sheetnames:
+        ws = wb.create_sheet(tap_name)
+    else:
+        ws = wb[tap_name]
+    ws.append(['브랜드', '품번', '가격', '판매처', '링크', '사이즈'])
     for r in result:
         ws.append(r)
 
     _style_excel(ws)
-    wb.save(f'result_{time.strftime("%Y%m%d_%H%M%S")}.xlsx')
+    wb.save(f'./결과모음/결과_{time.strftime("%Y%m%d_%H%M%S")}.xlsx')
+    wb.close()
 

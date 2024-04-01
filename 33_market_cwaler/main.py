@@ -10,6 +10,7 @@ pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 
 
 from markets.ABCMart import ABCMart
+from markets.FolderMart import FolderMart
 
 
 def main():
@@ -20,12 +21,12 @@ def main():
     '''
 
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
-    ABCMart()
-    # FolderMart()
+    # ABCMart()
+    FolderMart()
     # KassinaMart()
     # OnTheSpotMart()
     # EtcMart()   
-    rtn = []
+    
     # driver 설명
     '''
     driver.find_element(By.ID, "query")
