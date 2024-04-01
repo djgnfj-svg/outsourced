@@ -80,16 +80,20 @@ def main():
     _custom_sleep()
     rtn = []
     
-    now_page = 2
+    now_page = 0
     while True:
-        if now_page == 67:
+        if now_page == 68:
             break
         paging = driver.find_element(By.CLASS_NAME, "paging").find_elements(By.TAG_NAME, "p")
         for page in paging:
             if page.text == str(now_page):
                 page.click()
-                _custom_sleep(5,6)
+                _custom_sleep(8,11)
                 break
+        else:
+            paging[-1].click()
+            _custom_sleep(8,11)
+            continue
 
         card_count = 0 if now_page == 1 else 18
         while True:
@@ -102,6 +106,12 @@ def main():
             _custom_sleep()
             html = driver.page_source
             soup = BeautifulSoup(html, 'html.parser')
+            temp = soup.find('div', class_='head-content-work')
+            if temp is None:
+                driver.back()
+                _custom_sleep(8,11)
+                card_count += 1
+                continue
             topic = soup.find('div', class_='head-content-work').find('p').text
             title = soup.find('div', class_='head-content-name').find('p').text
             location = soup.find('div', class_='head-content-address').find('p').text
@@ -145,7 +155,10 @@ def main():
             # driver.find_element(By.CLASS_NAME, "close").click()
             rtn.append([topic, title, location, comtact, work_type, min_order, worker, production, channel, main_product])
             driver.back()
-            _custom_sleep(5,6)
+            _custom_sleep(8,11)
+            # 마우스 휠 내리기
+            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+            _custom_sleep()
             card_count += 1
         _save_excel(rtn, now_page)
         try:
@@ -160,9 +173,8 @@ def main():
                 now_page += 1
         except Exception:
             break
-        _custom_sleep(3,4)
+        _custom_sleep(5,8)
         # TODO : TEST
-        break
     driver.quit()
 if __name__ == "__main__":
     main()
