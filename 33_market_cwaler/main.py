@@ -11,6 +11,7 @@ pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 
 from markets.ABCMart import ABCMart
 from markets.FolderMart import FolderMart
+from markets.KassinMart import KassinaMart
 
 
 def main():
@@ -22,10 +23,9 @@ def main():
 
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
     # ABCMart()
-    FolderMart()
-    # KassinaMart()
+    # FolderMart()
+    KassinaMart()
     # OnTheSpotMart()
-    # EtcMart()   
     
     # driver 설명
     '''
