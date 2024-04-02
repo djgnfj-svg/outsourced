@@ -19,8 +19,8 @@ def _style_excel(ws):
     pass
 
 # 엑셀저장
-def _save_excel(result, tap_name:str):
-    wb = openpyxl.Workbook()
+def _save_excel(file_name, result, tap_name:str):
+    wb = load_workbook(file_name)
     if tap_name not in wb.sheetnames:
         ws = wb.create_sheet(tap_name)
     else:
@@ -29,7 +29,10 @@ def _save_excel(result, tap_name:str):
     for r in result:
         ws.append(r)
 
+    if 'Sheet' in wb.sheetnames:
+        wb.remove(wb['Sheet'])
     _style_excel(ws)
-    wb.save(f'./결과모음/결과_{time.strftime("%Y%m%d_%H%M%S")}.xlsx')
+    # 만약 Sheet라는 이름의 시트가 있다면
+    wb.save(file_name)
     wb.close()
 

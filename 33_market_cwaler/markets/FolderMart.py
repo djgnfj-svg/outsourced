@@ -9,7 +9,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def FolderMart():
+def FolderMart(file_name:str):
     abc_urls = url_classification('폴더', 'folderstyle.com')
     shop = '폴더'
 
@@ -37,5 +37,5 @@ def FolderMart():
                 options.append(option.text)
         rtn.append([brand, style_code, cost, shop, url] + options)
     driver.quit()
-    _save_excel(rtn, '폴더')
+    _save_excel(file_name, rtn, '폴더')
     return rtn

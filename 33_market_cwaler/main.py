@@ -9,9 +9,11 @@ pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
 
 
+import time
 from markets.ABCMart import ABCMart
 from markets.FolderMart import FolderMart
 from markets.KassinMart import KassinaMart
+from markets.OnTheSpotMart import OnTheSpotMart
 
 
 def main():
@@ -20,21 +22,15 @@ def main():
     2. 링크 분류하기(abc, 폴더, 카시나, 온더스팟, etc)
     3. 
     '''
-
+    file_name = f'./결과모음/결과_{time.strftime("%Y%m%d_%H&M&S")}.xlsx'
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
-    # ABCMart()
-    # FolderMart()
-    KassinaMart()
-    # OnTheSpotMart()
+    ABCMart(file_name)
+    FolderMart(file_name)
+    KassinaMart(file_name)
+    OnTheSpotMart(file_name)
     
     # driver 설명
     '''
-    driver.find_element(By.ID, "query")
-    driver.find_element(By.NAME, "query")
-    driver.find_element(By.CLASS_NAME, "query")
-    driver.find_element(By.CLASS_NAME, "query._search_input")
-
-    driver.find_element(By.CSS_SELECTOR, "input#query")
     '''
 
     #bs4 설명

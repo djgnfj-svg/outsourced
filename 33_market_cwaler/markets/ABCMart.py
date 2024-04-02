@@ -9,7 +9,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def ABCMart():
+def ABCMart(file_name:str):
     abc_urls = url_classification('abc', 'abcmart.a-rt.com')
     shop = 'ABC마트'
 
@@ -37,5 +37,5 @@ def ABCMart():
 
         rtn.append([brand, style_code, cost, shop, url] + options)
     driver.quit()
-    _save_excel(rtn, 'abc')
+    _save_excel(file_name, rtn, 'abc')
     return rtn
