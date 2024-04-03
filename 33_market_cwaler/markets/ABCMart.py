@@ -27,13 +27,13 @@ def ABCMart(file_name:str):
         brand = soup.find('a', class_='btn-brand').text
         style_code = soup.find('ul', class_='prod-code-list')
         style_code = style_code.find('li').text.replace('스타일코드 : ', '')
-        cost = driver.find_element(By.CLASS_NAME, 'price-cost').text
+        cost = driver.find_element(By.CLASS_NAME, 'price-cost').text.replace(',', '')
 
         options = []
-        #TODO : 품절 경우
         option_list_element = driver.find_element(By.CLASS_NAME, 'size-list').find_elements(By.TAG_NAME, 'li')
         for option in option_list_element:
-            options.append(option.text)
+            if 'sold-out' not in option.find_element(By.TAG_NAME, 'button').get_attribute('class'):
+                options.append(option.text)
 
         rtn.append([brand, style_code, cost, shop, url] + options)
     driver.quit()

@@ -26,7 +26,7 @@ def FolderMart(file_name:str):
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('span', id='devBrandName').text
         style_code = soup.find('h3', class_='top__info__header--title').text.split('/')[-1]
-        cost = driver.find_element(By.CLASS_NAME, 'headquarters--discount').text
+        cost = driver.find_element(By.CLASS_NAME, 'headquarters--discount').text.replace(',', '').replace('원', '')
 
         options = []
         driver.find_element(By.CLASS_NAME, 'custom-select__view__title').click()

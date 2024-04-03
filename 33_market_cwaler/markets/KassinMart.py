@@ -26,13 +26,13 @@ def KassinaMart(file_name:str):
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('span', class_='c-flag__item').text
         style_code = soup.find('ul', class_='dot-list').find('li').text.replace('STYLE NO: ', '')
-        cost = driver.find_element(By.CLASS_NAME, 'dtl-price__discount').find_element(By.TAG_NAME, 'strong').text
+        cost = driver.find_element(By.CLASS_NAME, 'dtl-price__discount').find_element(By.TAG_NAME, 'strong').text.replace(',', '').replace('￦', '')
 
         options = []
         option_list_element = driver.find_elements(By.CLASS_NAME, 'c-chip')
         for option in option_list_element:
-            # if "품절" not in option.get_attribute('id'):
-            options.append(option.get_attribute('id'))
+            if option.get_attribute('disabled') is None:
+                options.append(option.get_attribute('id'))
         rtn.append([brand, style_code, cost, shop, url] + options)
     driver.quit()
     _save_excel(file_name, rtn, '카시나')

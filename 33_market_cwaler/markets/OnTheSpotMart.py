@@ -26,7 +26,7 @@ def OnTheSpotMart(file_name:str):
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('a', class_='btn-brand').text
         style_code = soup.find('ul', class_='prod-code-list').find('li').text.replace('스타일코드', '')
-        cost = driver.find_element(By.CLASS_NAME, 'price-cost').text
+        cost = driver.find_element(By.CLASS_NAME, 'price-cost').text.replace(',', '')
 
         options = []
         option_list_element = driver.find_element(By.CLASS_NAME, 'size-list').find_elements(By.TAG_NAME, 'li')

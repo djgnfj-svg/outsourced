@@ -20,7 +20,10 @@ def _style_excel(ws):
 
 # 엑셀저장
 def _save_excel(file_name, result, tap_name:str):
-    wb = load_workbook(file_name)
+    try:
+        wb = openpyxl.load_workbook(file_name)
+    except FileNotFoundError:
+        wb = openpyxl.Workbook()
     if tap_name not in wb.sheetnames:
         ws = wb.create_sheet(tap_name)
     else:

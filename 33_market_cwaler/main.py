@@ -5,7 +5,6 @@ cd 새폴더
 python -m venv venv
 venv\Scripts\activate
 pip install openpyxl selenium requests beautifulsoup4 pyinstaller
-pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
 
 
@@ -22,7 +21,7 @@ def main():
     2. 링크 분류하기(abc, 폴더, 카시나, 온더스팟, etc)
     3. 
     '''
-    file_name = f'./결과모음/결과_{time.strftime("%Y%m%d_%H&M&S")}.xlsx'
+    file_name = f'./결과모음/결과_{time.strftime("%Y%m%d_%H%M%S")}.xlsx'
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
     ABCMart(file_name)
     FolderMart(file_name)
