@@ -3,20 +3,21 @@ import requests
 from bs4 import BeautifulSoup
 from drvier_utils import _driver_init
 from excel_utils import _save_excel
-from utils import _custom_sleep, url_classification
+from utils import _custom_sleep, urls_classification
 
+from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def OnTheSpotMart(file_name:str):
-    abc_urls = url_classification('온더스팟', 'onthespot.co.k')
-    shop = '온더스팟'
+def OnTheSpotMart(file_name:str, driver: webdriver.Chrome):
+    abc_urls = urls_classification('온더스팟', 'onthespot.co.k')
 
-    driver = _driver_init()
     rtn = []
+    shop = '온더스팟'
     for url in abc_urls:
         driver.get(url)
+        _custom_sleep(2,5)
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'prod-code-list')))
@@ -34,6 +35,5 @@ def OnTheSpotMart(file_name:str):
             if "sold-out" not in option.find_element(By.TAG_NAME, 'button').get_attribute('class'):
                 options.append(option.text)
         rtn.append([brand, style_code, cost, shop, url] + options)
-    driver.quit()
     _save_excel(file_name, rtn, '온더스팟')
     return rtn

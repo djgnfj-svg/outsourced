@@ -3,20 +3,21 @@ import requests
 from bs4 import BeautifulSoup
 from drvier_utils import _driver_init
 from excel_utils import _save_excel
-from utils import _custom_sleep, url_classification
+from utils import _custom_sleep, urls_classification
 
+from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def FolderMart(file_name:str):
-    abc_urls = url_classification('폴더', 'folderstyle.com')
-    shop = '폴더'
-
-    driver = _driver_init()
+def FolderMart(file_name:str ,driver: webdriver.Chrome):
+    abc_urls = urls_classification('폴더', 'folderstyle.com')
+    
     rtn = []
+    shop = '폴더'
     for url in abc_urls:
         driver.get(url)
+        _custom_sleep(2,5)
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.ID, 'devBrandName')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'top__info__header--title')))
@@ -36,6 +37,5 @@ def FolderMart(file_name:str):
             if "품절" not in option.text:
                 options.append(option.text)
         rtn.append([brand, style_code, cost, shop, url] + options)
-    driver.quit()
     _save_excel(file_name, rtn, '폴더')
     return rtn

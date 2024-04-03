@@ -9,7 +9,7 @@ import openpyxl
 def _custom_sleep(min=1, max=2.5):
     time.sleep(random.uniform(min, max))
 
-def url_classification(tap_name:str, keywrod:str) -> list:
+def _url_classification(tap_name:str, keywrod:str) -> list:
     urls = []
     # 엑셀 파일에서 해당 탭 가져오기
     wb = openpyxl.load_workbook('links.xlsx')
@@ -19,3 +19,11 @@ def url_classification(tap_name:str, keywrod:str) -> list:
             urls.append(cell.value)
     wb.close()
     return urls
+
+def urls_classification(tap_name:str, keywrod:str) -> list:
+    abc_urls = _url_classification(tap_name, keywrod)
+    abc_urls = list(filter(None, abc_urls))
+    if len(abc_urls) == 0:
+        return []
+    return abc_urls
+    
