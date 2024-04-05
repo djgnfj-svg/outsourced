@@ -19,6 +19,12 @@ def ABCMart(file_name:str, driver: webdriver.Chrome):
     for url in abc_urls:
         driver.get(url)
         _custom_sleep(2,5)
+        
+        temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
+        temp = temp_soup.find('p', class_='pictogram-text size-3 text-medium')
+        if temp:
+            rtn.append(["품절", "품절", "품절", "품절", "품절"])
+            continue
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price-cost')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))
