@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.common.exceptions import NoSuchElementException, NoAlertPresentException
+from selenium.common.exceptions import NoSuchElementException, NoAlertPresentException, ElementClickInterceptedException
 
 from login import gmarket_log
 from util import _custom_sleep, extract_price
@@ -66,7 +66,12 @@ def gmarket(driver: webdriver.Chrome, gmarket_urls):
             else :
                 # 쿠폰이 있음
                 if '유니버스클럽' in coupon.text:
-                    coupon.find_element(By.XPATH, './div[2]/span[1]/button').click()
+                    try:
+                        cancle = coupon.find_element(By.XPATH, './div[2]/span[1]/button')
+                        cancle.click()
+                    # 클릭할 수 없을떄
+                    except :
+                        pass
                 else:
                     coupon.find_element(By.XPATH, './div[1]/div/label').click()
                 _custom_sleep()
