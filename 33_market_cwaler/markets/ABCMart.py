@@ -35,6 +35,8 @@ def ABCMart(file_name:str, driver: webdriver.Chrome):
         brand = soup.find('a', class_='btn-brand').text
         style_code = soup.find('ul', class_='prod-code-list')
         style_code = style_code.find('li').text.replace('스타일코드 : ', '')
+        if brand == '나이키':
+            style_code += '-' + soup.find('span', {'data-product': 'color-code'}).text
         cost = driver.find_element(By.CLASS_NAME, 'price-cost').text.replace(',', '')
 
         options = []
