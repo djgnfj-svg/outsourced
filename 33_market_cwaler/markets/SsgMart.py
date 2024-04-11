@@ -1,7 +1,4 @@
-import requests
-
 from bs4 import BeautifulSoup
-from drvier_utils import _driver_init
 from excel_utils import _save_excel
 from utils import _custom_sleep, urls_classification, urls_remove
 
@@ -10,6 +7,10 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+    sold_out_list.append(["품절", url])
+    urls_remove(key_word, url)
+    _custom_sleep(2,5)
 
 def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
     key_word = 'SSG'
@@ -23,11 +24,17 @@ def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
         _custom_sleep(2,5)
         
         #풀절로직
+        try:
+            driver.switch_to.alert.accept()
+            sold_out_logic(sold_out, url, key_word)
+            continue
+        except:
+            pass
+
         temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
         temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_soldout')
         if temp:
-            sold_out.append(["품절", url])
-            urls_remove(key_word, url)
+            sold_out_logic(sold_out, url, key_word)
             continue
         #기다리는 로직
         wait = WebDriverWait(driver, 10)

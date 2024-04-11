@@ -27,10 +27,10 @@ def main():
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
 
     driver = _driver_init()
-    ABCMart(file_name,sold_out_file_name, driver)
-    FolderMart(file_name,sold_out_file_name, driver)
-    KassinaMart(file_name,sold_out_file_name, driver)
-    OnTheSpotMart(file_name,sold_out_file_name, driver)
+    # ABCMart(file_name,sold_out_file_name, driver)
+    # FolderMart(file_name,sold_out_file_name, driver)
+    # KassinaMart(file_name,sold_out_file_name, driver)
+    # OnTheSpotMart(file_name,sold_out_file_name, driver)
     SsgMart(file_name,sold_out_file_name, driver)
     
     # driver 설명
