@@ -18,12 +18,14 @@ def get_style_code(soup: BeautifulSoup):
     return style_code
 
 
-def KassinaMart(file_name:str, driver: webdriver.Chrome):
-    abc_urls = urls_classification('카시나', 'kasina.co.kr')
+def KassinaMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+    key_word = '카시나'
+    urls = urls_classification(key_word, 'kasina.co.kr')
 
     rtn = []
-    shop = '카시나'
-    for url in abc_urls:
+    sold_out = []
+    shop = key_word
+    for url in urls:
         driver.get(url)
         _custom_sleep(2,5)
         wait = WebDriverWait(driver, 10)
@@ -45,5 +47,5 @@ def KassinaMart(file_name:str, driver: webdriver.Chrome):
             if option.get_attribute('disabled') is None:
                 options.append(option.get_attribute('id'))
         rtn.append([brand, style_code, cost, shop, url] + options)
-    _save_excel(file_name, rtn, '카시나')
+    _save_excel(file_name, rtn, key_word)
     return rtn

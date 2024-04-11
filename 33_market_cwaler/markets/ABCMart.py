@@ -3,7 +3,7 @@ import requests
 from bs4 import BeautifulSoup
 from drvier_utils import _driver_init
 from excel_utils import _save_excel
-from utils import _custom_sleep, urls_classification
+from utils import _custom_sleep, urls_classification, urls_remove
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -11,10 +11,12 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
-def ABCMart(file_name:str, driver: webdriver.Chrome):
-    abc_urls = urls_classification('abc', 'abcmart.a-rt.com')
+def ABCMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+    key_word = 'abc'
+    abc_urls = urls_classification(key_word, 'abcmart.a-rt.com')
 
     rtn = []
+    sold_out = []
     shop = 'ABC마트'
     for url in abc_urls:
         driver.get(url)
@@ -23,7 +25,8 @@ def ABCMart(file_name:str, driver: webdriver.Chrome):
         temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
         temp = temp_soup.find('p', class_='pictogram-text size-3 text-medium')
         if temp:
-            rtn.append(["품절", "품절", "품절", "품절", "품절"])
+            sold_out.append(["품절", url])
+            urls_remove(key_word, url)
             continue
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price-cost')))
@@ -46,5 +49,6 @@ def ABCMart(file_name:str, driver: webdriver.Chrome):
                 options.append(option.text)
 
         rtn.append([brand, style_code, cost, shop, url] + options)
-    _save_excel(file_name, rtn, 'abc')
+    _save_excel(file_name, rtn, key_word)
+    _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
     return rtn

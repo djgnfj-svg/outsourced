@@ -26,4 +26,14 @@ def urls_classification(tap_name:str, keywrod:str) -> list:
     if len(abc_urls) == 0:
         return []
     return abc_urls
-    
+
+def urls_remove(tap_name:str, keywrod:str):
+    wb = openpyxl.load_workbook('links.xlsx')
+    ws = wb[tap_name]
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=1, max_col=1):
+        for cell in row:
+            if cell.value == keywrod:
+                ws.delete_rows(cell.row)
+                break
+    wb.save('links.xlsx')
+    wb.close()

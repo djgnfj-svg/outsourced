@@ -19,7 +19,7 @@ def _style_excel(ws):
     pass
 
 # 엑셀저장
-def _save_excel(file_name, result, tap_name:str):
+def _save_excel(file_name, result, tap_name:str, sold_out=False):
     try:
         wb = openpyxl.load_workbook(file_name)
     except FileNotFoundError:
@@ -28,10 +28,15 @@ def _save_excel(file_name, result, tap_name:str):
         ws = wb.create_sheet(tap_name)
     else:
         ws = wb[tap_name]
-    ws.append(['브랜드', '품번', '가격', '판매처', '링크', '사이즈'])
+
+    if sold_out:
+        ws.append(['품절여부', '링크'])
+    else:
+        ws.append(['브랜드', '품번', '가격', '판매처', '링크', '사이즈'])
+
+
     for r in result:
         ws.append(r)
-
     if 'Sheet' in wb.sheetnames:
         wb.remove(wb['Sheet'])
     _style_excel(ws)

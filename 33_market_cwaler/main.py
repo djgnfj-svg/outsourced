@@ -14,7 +14,7 @@ from markets.ABCMart import ABCMart
 from markets.FolderMart import FolderMart
 from markets.KassinMart import KassinaMart
 from markets.OnTheSpotMart import OnTheSpotMart
-
+from markets.SsgMart import SsgMart
 
 def main():
     '''
@@ -22,14 +22,16 @@ def main():
     2. 링크 분류하기(abc, 폴더, 카시나, 온더스팟, etc)
     3. 
     '''
-    file_name = f'./결과모음/결과_{time.strftime("%Y%m%d_%H%M%S")}.xlsx'
+    file_name = f'./결과모음/결과_{time.strftime("%Y%m%d_%H%M")}.xlsx'
+    sold_out_file_name = f'./결과모음/품절_{time.strftime("%Y%m%d_%H%M")}.xlsx'
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
 
     driver = _driver_init()
-    ABCMart(file_name, driver)
-    FolderMart(file_name, driver)
-    KassinaMart(file_name, driver)
-    OnTheSpotMart(file_name, driver)
+    ABCMart(file_name,sold_out_file_name, driver)
+    FolderMart(file_name,sold_out_file_name, driver)
+    KassinaMart(file_name,sold_out_file_name, driver)
+    OnTheSpotMart(file_name,sold_out_file_name, driver)
+    SsgMart(file_name,sold_out_file_name, driver)
     
     # driver 설명
     '''

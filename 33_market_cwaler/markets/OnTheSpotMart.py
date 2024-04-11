@@ -10,12 +10,14 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def OnTheSpotMart(file_name:str, driver: webdriver.Chrome):
-    abc_urls = urls_classification('온더스팟', 'onthespot.co.k')
+def OnTheSpotMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+    key_word = '온더스팟'
+    urls = urls_classification(key_word, 'onthespot.co.k')
 
     rtn = []
-    shop = '온더스팟'
-    for url in abc_urls:
+    sold_out = []
+    shop = key_word
+    for url in urls:
         driver.get(url)
         _custom_sleep(2,5)
         wait = WebDriverWait(driver, 10)
@@ -35,5 +37,5 @@ def OnTheSpotMart(file_name:str, driver: webdriver.Chrome):
             if "sold-out" not in option.find_element(By.TAG_NAME, 'button').get_attribute('class'):
                 options.append(option.text)
         rtn.append([brand, style_code, cost, shop, url] + options)
-    _save_excel(file_name, rtn, '온더스팟')
+    _save_excel(file_name, rtn, key_word)
     return rtn
