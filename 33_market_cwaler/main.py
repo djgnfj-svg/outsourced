@@ -15,6 +15,7 @@ from markets.FolderMart import FolderMart
 from markets.KassinMart import KassinaMart
 from markets.OnTheSpotMart import OnTheSpotMart
 from markets.SsgMart import SsgMart
+from markets.LotteonMart import LotteonMart
 
 def main():
     '''
@@ -31,18 +32,11 @@ def main():
     # FolderMart(file_name,sold_out_file_name, driver)
     # KassinaMart(file_name,sold_out_file_name, driver)
     # OnTheSpotMart(file_name,sold_out_file_name, driver)
-    SsgMart(file_name,sold_out_file_name, driver)
-    
-    # driver 설명
-    '''
-    '''
+    # SsgMart(file_name,sold_out_file_name, driver)
+    LotteonMart(file_name,sold_out_file_name, driver)
 
     #bs4 설명
     '''
-
-    html = driver.page_source
-    soup = BeautifulSoup(html, 'html.parser')
-
     # find
     soup.find('div', id='id')
     soup.find('div', class_='class')

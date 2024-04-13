@@ -36,16 +36,24 @@ def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
         if temp:
             sold_out_logic(sold_out, url, key_word)
             continue
+        temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_temp')
+        if temp:
+            sold_out_logic(sold_out, url, key_word)
+            continue
         #기다리는 로직
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_info_link')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'ssg_price')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_model_num')))
+        # wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_model_num')))
         _custom_sleep()
         # 스크래핑 로직
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('div', class_='cdtl_info_link').text
-        style_code = soup.find('p', class_='cdtl_model_num').text.replace('모델번호 : ', '')
+        style_code = soup.find('p', class_='cdtl_model_num')
+        if style_code == None:
+            style_code = soup.find('p', class_='cdtl_prd_num').text.replace('상품번호 : ', '')
+        else:
+            style_code = style_code.text.replace('모델번호 : ', '')
         cost = driver.find_element(By.CLASS_NAME, 'ssg_price').text.replace(',', '')
 
         #예외처리

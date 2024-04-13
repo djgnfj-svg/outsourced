@@ -1,0 +1,74 @@
+from bs4 import BeautifulSoup
+from excel_utils import _save_excel
+from utils import _custom_sleep, urls_classification, urls_remove
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+    sold_out_list.append(["품절", url])
+    urls_remove(key_word, url)
+    _custom_sleep(2,5)
+
+def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+    key_word = 'SSG'
+    ssg_urls = urls_classification(key_word, 'https://www.ssg.com/')
+
+    rtn = []
+    sold_out = []
+    shop = key_word
+    for url in ssg_urls:
+        driver.get(url)
+        _custom_sleep(2,5)
+        
+        #풀절로직
+        try:
+            driver.switch_to.alert.accept()
+            sold_out_logic(sold_out, url, key_word)
+            continue
+        except:
+            pass
+
+        temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
+        temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_soldout')
+        if temp:
+            sold_out_logic(sold_out, url, key_word)
+            continue
+        #기다리는 로직
+        wait = WebDriverWait(driver, 10)
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_info_link')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'ssg_price')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_model_num')))
+        _custom_sleep()
+        # 스크래핑 로직
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        brand = soup.find('div', class_='cdtl_info_link').text
+        style_code = soup.find('p', class_='cdtl_model_num').text.replace('모델번호 : ', '')
+        cost = driver.find_element(By.CLASS_NAME, 'ssg_price').text.replace(',', '')
+
+        #예외처리
+        options = []
+        option_count = driver.find_elements(By.CLASS_NAME, 'cdtl_dl.cdtl_opt_group')
+        if len(option_count) == 0:
+            pass
+        elif len(option_count) == 1:
+            option_count[0].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
+            sizes = option_count[0].find_elements(By.TAG_NAME, 'li')
+            for size in sizes:
+                if '매진' not in size.text:
+                    options.append(size.text)
+        elif len(option_count) == 2:
+            option_count[0].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
+            option_count[0].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').click()
+            
+            option_count[1].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
+            sizes = option_count[1].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').find_elements(By.TAG_NAME, 'li')
+            for size in sizes:
+                if '매진' not in size.text:
+                    options.append(size.text)
+        rtn.append([brand, style_code, cost, shop, url] + options)
+    _save_excel(file_name, rtn, key_word)
+    _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
+    return rtn
