@@ -16,6 +16,8 @@ from markets.KassinMart import KassinaMart
 from markets.OnTheSpotMart import OnTheSpotMart
 from markets.SsgMart import SsgMart
 from markets.LotteonMart import LotteonMart
+from markets.MusinsaMart import MusinsaMart
+from markets.OkmallMart import OkmallMart
 
 def main():
     '''
@@ -28,12 +30,14 @@ def main():
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
 
     driver = _driver_init()
-    # ABCMart(file_name,sold_out_file_name, driver)
-    # FolderMart(file_name,sold_out_file_name, driver)
-    # KassinaMart(file_name,sold_out_file_name, driver)
-    # OnTheSpotMart(file_name,sold_out_file_name, driver)
-    # SsgMart(file_name,sold_out_file_name, driver)
+    ABCMart(file_name,sold_out_file_name, driver)
+    FolderMart(file_name,sold_out_file_name, driver)
+    KassinaMart(file_name,sold_out_file_name, driver)
+    OnTheSpotMart(file_name,sold_out_file_name, driver)
+    SsgMart(file_name,sold_out_file_name, driver)
     LotteonMart(file_name,sold_out_file_name, driver)
+    MusinsaMart(file_name,sold_out_file_name, driver)
+    OkmallMart(file_name,sold_out_file_name, driver)
 
     #bs4 설명
     '''

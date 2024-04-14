@@ -1,73 +1,100 @@
+import pyperclip
+import re
+
 from bs4 import BeautifulSoup
 from excel_utils import _save_excel
-from utils import _custom_sleep, urls_classification, urls_remove
+from utils import _custom_sleep, _get_secrets, urls_classification, urls_remove
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
     sold_out_list.append(["품절", url])
     urls_remove(key_word, url)
     _custom_sleep(2,5)
 
-def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
-    key_word = 'SSG'
-    ssg_urls = urls_classification(key_word, 'https://www.ssg.com/')
+def MusinsaLogin(driver: webdriver.Chrome):
+    driver.get('https://www.musinsa.com/auth/login')
+    _custom_sleep(2,5)
+    id = _get_secrets("musinsa_id")
+    pw = _get_secrets("musinsa_pw")
+
+    inputs = driver.find_elements(By.CLASS_NAME, 'login-input__input')
+    for input in inputs:
+        if input.get_attribute('name') == 'id':
+            input.click()
+            pyperclip.copy(id)
+            actions = ActionChains(driver)
+            actions.key_down(Keys.CONTROL).send_keys('v').key_up(Keys.CONTROL).perform()
+        elif input.get_attribute('name') == 'pw':
+            input.click()
+            pyperclip.copy(pw)
+            actions = ActionChains(driver)
+            actions.key_down(Keys.CONTROL).send_keys('v').key_up(Keys.CONTROL).perform()
+
+    driver.find_element(By.CLASS_NAME, 'login-button__item.login-button__item--black').click()
+    _custom_sleep(4,5)
+        
+def text_temp(text):
+    text = text.replace('옵션 선택', '').replace('\n', ',')
+    text = text.replace('(품절)', '')
+    text = text.replace('(마지막 1개)', '')
+    text = re.sub(r'\(\d+개 남음\)', '', text)  # (숫자개 남음) 패턴 제거
+    text = text.replace('====> APP에서 재입고 알림 받기', '')
+    
+    return text
+
+def MusinsaMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+    key_word = '무신사'
+    urls = urls_classification(key_word, 'https://www.musinsa.com/app/')
+    if urls != []:
+        MusinsaLogin(driver)
 
     rtn = []
     sold_out = []
     shop = key_word
-    for url in ssg_urls:
+    for url in urls:
         driver.get(url)
-        _custom_sleep(2,5)
+        _custom_sleep(4,8)
         
-        #풀절로직
-        try:
-            driver.switch_to.alert.accept()
-            sold_out_logic(sold_out, url, key_word)
-            continue
-        except:
-            pass
 
+        #품절로직
         temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
-        temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_soldout')
+        temp = temp_soup.find('a', class_='product-detail__sc-l8f2ek-2 jgXXsp')
         if temp:
             sold_out_logic(sold_out, url, key_word)
             continue
+        temp = temp_soup.find('button', class_='product-detail__sc-l8f2ek-2 jgXXsp')
+        if temp:
+            sold_out_logic(sold_out, url, key_word)
+            continue
+
         #기다리는 로직
         wait = WebDriverWait(driver, 10)
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_info_link')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'ssg_price')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_model_num')))
-        _custom_sleep()
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-achptn-9.dEnNme')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1klhlce-3.fitNPd')))
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA')))
+
         # 스크래핑 로직
         soup = BeautifulSoup(driver.page_source, 'html.parser')
-        brand = soup.find('div', class_='cdtl_info_link').text
-        style_code = soup.find('p', class_='cdtl_model_num').text.replace('모델번호 : ', '')
-        cost = driver.find_element(By.CLASS_NAME, 'ssg_price').text.replace(',', '')
+        brand = soup.find('a', class_='product-detail__sc-achptn-9 dEnNme').text
+        style_code = soup.find('h3', class_='product-detail__sc-1klhlce-3 fitNPd').text
+        style_code = style_code.split('/')[-1].replace(' ', '')
+        cost = driver.find_element(By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA').text
+        cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
+
 
         #예외처리
         options = []
-        option_count = driver.find_elements(By.CLASS_NAME, 'cdtl_dl.cdtl_opt_group')
-        if len(option_count) == 0:
-            pass
-        elif len(option_count) == 1:
-            option_count[0].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
-            sizes = option_count[0].find_elements(By.TAG_NAME, 'li')
-            for size in sizes:
-                if '매진' not in size.text:
-                    options.append(size.text)
-        elif len(option_count) == 2:
-            option_count[0].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
-            option_count[0].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').click()
-            
-            option_count[1].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
-            sizes = option_count[1].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').find_elements(By.TAG_NAME, 'li')
-            for size in sizes:
-                if '매진' not in size.text:
-                    options.append(size.text)
+        sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')[-1]
+        all_options  = sizes.find_elements(By.TAG_NAME, 'option')
+        for option in all_options:
+            if (option.text != '옵션 선택') and ('품절' not in option.text or '품절임박' in option.text):
+                options.append(text_temp(option.text))
         rtn.append([brand, style_code, cost, shop, url] + options)
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)

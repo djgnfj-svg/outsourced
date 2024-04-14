@@ -33,7 +33,7 @@ def ABCMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'prod-code-list')))
         # 로딩을 위한 대기명령
-        _custom_sleep()
+        _custom_sleep(3,4)
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('a', class_='btn-brand').text
         style_code = soup.find('ul', class_='prod-code-list')
