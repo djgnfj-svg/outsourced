@@ -6,12 +6,19 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
+import re
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
     sold_out_list.append(["품절", url])
     urls_remove(key_word, url)
     _custom_sleep(2,5)
 
+def text_temp(text:str):
+    text = text.replace('mm', '')
+    text = re.sub(r'\(남은수량 \d+\)', '', text)  # (숫자개 남음) 패턴
+    text = re.sub(r'\(.*\)', '', text)
+    if '/' in text:
+        text = text.split('/')[0]
+    return text
 def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
     key_word = 'SSG'
     ssg_urls = urls_classification(key_word, 'https://www.ssg.com/')
@@ -66,7 +73,7 @@ def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
             sizes = option_count[0].find_elements(By.TAG_NAME, 'li')
             for size in sizes:
                 if '매진' not in size.text:
-                    options.append(size.text)
+                    options.append(text_temp(size.text))
         elif len(option_count) == 2:
             option_count[0].find_element(By.CLASS_NAME, 'cdtl_opt.clickable').click()
             option_count[0].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').click()
@@ -75,7 +82,7 @@ def SsgMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
             sizes = option_count[1].find_element(By.CLASS_NAME, 'cdtl_select_lst._drop_list').find_elements(By.TAG_NAME, 'li')
             for size in sizes:
                 if '매진' not in size.text:
-                    options.append(size.text)
+                    options.append(text_temp(size.text))
         rtn.append([brand, style_code, cost, shop, url] + options)
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)

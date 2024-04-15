@@ -11,6 +11,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
+from selenium.common.exceptions import NoSuchElementException
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
     sold_out_list.append(["품절", url])
@@ -77,20 +78,28 @@ def MusinsaMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-achptn-9.dEnNme')))
         wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1klhlce-3.fitNPd')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA')))
-
+        # try:
+        #     wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA')))
+        # except:
+        #     pass
         # 스크래핑 로직
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         brand = soup.find('a', class_='product-detail__sc-achptn-9 dEnNme').text
         style_code = soup.find('h3', class_='product-detail__sc-1klhlce-3 fitNPd').text
         style_code = style_code.split('/')[-1].replace(' ', '')
-        cost = driver.find_element(By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA').text
+        try:
+            cost = driver.find_element(By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA').text
+        except NoSuchElementException:
+            cost = driver.find_element(By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.iyOTFo').text
         cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
 
 
         #예외처리
         options = []
-        sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')[-1]
+        sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')
+        if sizes == []:
+            continue
+        sizes = sizes[-1]
         all_options  = sizes.find_elements(By.TAG_NAME, 'option')
         for option in all_options:
             if (option.text != '옵션 선택') and ('품절' not in option.text or '품절임박' in option.text):

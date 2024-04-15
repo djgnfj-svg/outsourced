@@ -30,10 +30,13 @@ def main():
     # ABC, 폴더, 카시나, 온더스팟, etc 순서로 진행
 
     driver = _driver_init()
+    # 1차
     ABCMart(file_name,sold_out_file_name, driver)
     FolderMart(file_name,sold_out_file_name, driver)
     KassinaMart(file_name,sold_out_file_name, driver)
     OnTheSpotMart(file_name,sold_out_file_name, driver)
+    
+    # 2차
     SsgMart(file_name,sold_out_file_name, driver)
     LotteonMart(file_name,sold_out_file_name, driver)
     MusinsaMart(file_name,sold_out_file_name, driver)
