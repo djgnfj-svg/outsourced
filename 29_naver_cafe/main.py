@@ -74,7 +74,7 @@ def _style_excel(ws):
 def _save_excel(result, keyword):
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.append(['키워드', '주소', '댓글내용'])
+    ws.append(['키워드', '주소', '닉네임', '댓글내용'])
     for r in result:
         ws.append(r)
 
@@ -168,7 +168,7 @@ def main():
             comments = comment_area.find_elements(By.XPATH, './li')
             for comment in comments:
                 if ('https' in comment.text or 'http' in comment.text) and 'https://open.kakao.com' not in comment.text:
-                    rtn.append([keyword, driver.current_url, comment.text])
+                    rtn.append([keyword, driver.current_url, comment.find_element(By.CLASS_NAME, 'comment_nick_box').text,comment.find_element(By.CLASS_NAME, 'comment_text_box').text])
 
             driver.close()
             driver.switch_to.window(driver.window_handles[0])
@@ -199,4 +199,4 @@ if __name__ == "__main__":
 
 
 # 실행파일 만들기
-# pyinstaller  main.py
+# pyinstaller  --onefile main.py

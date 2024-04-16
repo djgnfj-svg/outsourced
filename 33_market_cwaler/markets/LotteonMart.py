@@ -8,9 +8,10 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+    url = url.split('?')[0]
     sold_out_list.append(["품절", url])
     urls_remove(key_word, url)
-    _custom_sleep(2,5)
+    
 
 def LotteonMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
     key_word = '롯데온'
@@ -33,6 +34,11 @@ def LotteonMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
         if temp:
             sold_out_logic(sold_out, url, key_word)
             continue
+        temp = temp_soup.find('div', class_='buttonGroup col2')
+        if temp:
+            if '품절' in temp.text:
+                sold_out_logic(sold_out, url, key_word)
+                continue
         #기다리는 로직
         wait = WebDriverWait(driver, 10)
         #브랜드, 모델번호, 가격 로딩

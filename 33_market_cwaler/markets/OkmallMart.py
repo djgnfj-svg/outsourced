@@ -13,6 +13,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+    url = url.split('?')[1]
     sold_out_list.append(["품절", url])
     urls_remove(key_word, url)
     _custom_sleep(2,5)
@@ -97,13 +98,13 @@ def OkmallMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
 
 
         #예외처리
-        options = []
+        rtn_options = []
         driver.find_element(By.CLASS_NAME, 'prd_opts_sel').click()
         
-        all_options  = driver.find_elements(By.CLASS_NAME, 't_center.t_bold')
+        all_options  = driver.find_elements(By.NAME, 'selectOption')
         for option in all_options:
-            options.append(text_temp(option.text))
-        rtn.append([brand, style_code, cost, shop, url] + options)
+            rtn_options.append(text_temp(option.find_elements(By.CLASS_NAME, 't_center')[1].text))
+        rtn.append([brand, style_code, cost, shop, url] + rtn_options)
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
     return rtn
