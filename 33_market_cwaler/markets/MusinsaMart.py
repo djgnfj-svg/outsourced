@@ -15,7 +15,7 @@ from selenium.common.exceptions import NoSuchElementException
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
     sold_out_list.append(["품절", url])
-    urls_remove(key_word, url)
+    # urls_remove(key_word, url)
     _custom_sleep(2,5)
 
 def MusinsaLogin(driver: webdriver.Chrome):
@@ -49,7 +49,7 @@ def text_temp(text):
     
     return text
 
-def MusinsaMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+def MusinsaMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
     key_word = '무신사'
     urls = urls_classification(key_word, 'https://www.musinsa.com/app/')
     if urls != []:
@@ -57,72 +57,78 @@ def MusinsaMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
 
     rtn = []
     sold_out = []
+    error_urls = []
     shop = key_word
     for url in urls:
-        driver.get(url)
-        _custom_sleep(4,8)
-        
+        try :
+            driver.get(url)
+            _custom_sleep(4,8)
+            
 
-        #품절로직
-        temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
-        temp = temp_soup.find('a', class_='product-detail__sc-l8f2ek-2 jgXXsp')
-        if temp:
-            sold_out_logic(sold_out, url, key_word)
-            continue
-        temp = temp_soup.find('button', class_='product-detail__sc-l8f2ek-2 jgXXsp')
-        if temp:
-            sold_out_logic(sold_out, url, key_word)
-            continue
+            #품절로직
+            temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
+            temp = temp_soup.find('a', class_='product-detail__sc-l8f2ek-2 jgXXsp')
+            if temp:
+                sold_out_logic(sold_out, url, key_word)
+                continue
+            temp = temp_soup.find('button', class_='product-detail__sc-l8f2ek-2 jgXXsp')
+            if temp:
+                sold_out_logic(sold_out, url, key_word)
+                continue
 
-        #기다리는 로직
-        wait = WebDriverWait(driver, 10)
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-achptn-9.dEnNme')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1klhlce-3.fitNPd')))
-        # try:
-        #     wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA')))
-        # except:
-        #     pass
-        # 스크래핑 로직
-        soup = BeautifulSoup(driver.page_source, 'html.parser')
-        brand = soup.find('a', class_='product-detail__sc-achptn-9 dEnNme').text
-        style_code = soup.find('h3', class_='product-detail__sc-1klhlce-3 fitNPd').text
-        style_code = style_code.split('/')[-1].replace(' ', '')
-        try:
-            cost = soup.find('span', class_='product-detail__sc-1p1ulhg-7 kijFAA').text
-        except AttributeError:
-            cost = soup.find('span', class_='product-detail__sc-1p1ulhg-7 iyOTFo').text
-        cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
+            #기다리는 로직
+            wait = WebDriverWait(driver, 10)
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-achptn-9.dEnNme')))
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1klhlce-3.fitNPd')))
+            # try:
+            #     wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'product-detail__sc-1p1ulhg-7.kijFAA')))
+            # except:
+            #     pass
+            # 스크래핑 로직
+            soup = BeautifulSoup(driver.page_source, 'html.parser')
+            brand = soup.find('a', class_='product-detail__sc-achptn-9 dEnNme').text
+            style_code = soup.find('h3', class_='product-detail__sc-1klhlce-3 fitNPd').text
+            style_code = style_code.split('/')[-1].replace(' ', '')
+            try:
+                cost = soup.find('span', class_='product-detail__sc-1p1ulhg-7 kijFAA').text
+            except AttributeError:
+                cost = soup.find('span', class_='product-detail__sc-1p1ulhg-7 iyOTFo').text
+            cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
 
 
-        #예외처리
-        options = []
-        sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')
-        if sizes == []:
-            continue
-        if len(sizes) == 1:
-            sizes = sizes[-1]
-            all_options  = sizes.find_elements(By.TAG_NAME, 'option')
-            for option in all_options:
-                if (option.text != '옵션 선택') and ('품절' not in option.text or '품절임박' in option.text):
-                    options.append(text_temp(option.text))
-            rtn.append([brand, style_code, cost, shop, url] + options)
-        elif len(sizes) == 2:
-            one_size = sizes[0].find_elements(By.TAG_NAME, 'option')
-            for model_option in one_size:
-                if (model_option.text != '옵션 선택') and ('품절' not in model_option.text or '품절임박' in model_option.text):
-                    model_option.click()
-                    _custom_sleep(2,4)
-                    sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')
-                else :
-                    continue
-                options = []
+            #예외처리
+            options = []
+            sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')
+            if sizes == []:
+                continue
+            if len(sizes) == 1:
                 sizes = sizes[-1]
                 all_options  = sizes.find_elements(By.TAG_NAME, 'option')
                 for option in all_options:
                     if (option.text != '옵션 선택') and ('품절' not in option.text or '품절임박' in option.text):
                         options.append(text_temp(option.text))
+                rtn.append([brand, style_code, cost, shop, url] + options)
+            elif len(sizes) == 2:
+                one_size = sizes[0].find_elements(By.TAG_NAME, 'option')
+                for model_option in one_size:
+                    if (model_option.text != '옵션 선택') and ('품절' not in model_option.text or '품절임박' in model_option.text):
+                        model_option.click()
+                        _custom_sleep(2,4)
+                        sizes = driver.find_elements(By.CLASS_NAME, 'product-detail__sc-1d13nsy-1.bCOoZr')
+                    else :
+                        continue
+                    options = []
+                    sizes = sizes[-1]
+                    all_options  = sizes.find_elements(By.TAG_NAME, 'option')
+                    for option in all_options:
+                        if (option.text != '옵션 선택') and ('품절' not in option.text or '품절임박' in option.text):
+                            options.append(text_temp(option.text))
 
-                rtn.append([brand+"-"+model_option.text, style_code, cost, shop, url] + options)
+                    rtn.append([brand+"-"+model_option.text, style_code, cost, shop, url] + options)
+        except:
+            error_urls.append(["오류", url])
+            continue
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
+    _save_excel(error_file_name, error_urls, key_word, error=True)
     return rtn

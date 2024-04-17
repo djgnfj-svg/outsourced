@@ -13,9 +13,8 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 
 def sold_out_logic(sold_out_list:list, url:str, key_word:str):
-    url = url.split('?')[1]
     sold_out_list.append(["품절", url])
-    urls_remove(key_word, url)
+    # urls_remove(key_word, url)
     _custom_sleep(2,5)
 
 def OkmallLogin(driver: webdriver.Chrome):
@@ -48,7 +47,7 @@ def text_temp(text:str):
     
     return text
 
-def OkmallMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+def OkmallMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
     key_word = '오케이몰'
     urls = urls_classification(key_word, 'https://www.okmall.com/products/')
     if urls != []:
@@ -56,55 +55,61 @@ def OkmallMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
 
     rtn = []
     sold_out = []
+    error_urls = []
     shop = key_word
     for url in urls:
-        driver.get(url)
-        _custom_sleep(4,8)
-        
+        try :
+            driver.get(url)
+            _custom_sleep(4,8)
+            
 
-        #품절로직
-        temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
-        temp = temp_soup.find('img', {'src': 'https://okst.okmall.com/OKmall/PC/ProductView/bx_soldout_rb2.jpg'})
-        if temp:
-            sold_out_logic(sold_out, url, key_word)
+            #품절로직
+            temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
+            temp = temp_soup.find('img', {'src': 'https://okst.okmall.com/OKmall/PC/ProductView/bx_soldout_rb2.jpg'})
+            if temp:
+                sold_out_logic(sold_out, url, key_word)
+                continue
+
+            #기다리는 로직
+            wait = WebDriverWait(driver, 10)
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'brand_tit')))
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price')))
+
+            # 스크래핑 로직
+            soup = BeautifulSoup(driver.page_source, 'html.parser')
+            brand = soup.find('span', class_='brand_tit').text
+
+            scripts = soup.find_all('script')
+            product_name = None
+            for script in scripts:
+                if script.string and "var ProductName" in script.string:
+                    lines = script.string.split('\n')
+                    for line in lines:
+                        if "var ProductName" in line:
+                            # 변수명과 값을 분리하고, 필요 없는 공백 및 따옴표를 제거합니다.
+                            product_name = line.split('=')[1].strip().strip('",;')
+                            product_name = re.sub(r'[가-힣()]', '', product_name)
+                            break
+                if product_name:
+                    break
+
+            style_code = product_name
+            cost = driver.find_element(By.CLASS_NAME, 'last_price').find_element(By.CLASS_NAME, 'price').text
+            cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
+
+
+            #예외처리
+            rtn_options = []
+            driver.find_element(By.CLASS_NAME, 'prd_opts_sel').click()
+            
+            all_options  = driver.find_elements(By.NAME, 'selectOption')
+            for option in all_options:
+                rtn_options.append(text_temp(option.find_elements(By.CLASS_NAME, 't_center')[1].text))
+            rtn.append([brand, style_code, cost, shop, url] + rtn_options)
+        except:
+            error_urls.append(["오류", url])
             continue
-
-        #기다리는 로직
-        wait = WebDriverWait(driver, 10)
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'brand_tit')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price')))
-
-        # 스크래핑 로직
-        soup = BeautifulSoup(driver.page_source, 'html.parser')
-        brand = soup.find('span', class_='brand_tit').text
-
-        scripts = soup.find_all('script')
-        product_name = None
-        for script in scripts:
-            if script.string and "var ProductName" in script.string:
-                lines = script.string.split('\n')
-                for line in lines:
-                    if "var ProductName" in line:
-                        # 변수명과 값을 분리하고, 필요 없는 공백 및 따옴표를 제거합니다.
-                        product_name = line.split('=')[1].strip().strip('",;')
-                        product_name = re.sub(r'[가-힣()]', '', product_name)
-                        break
-            if product_name:
-                break
-
-        style_code = product_name
-        cost = driver.find_element(By.CLASS_NAME, 'last_price').find_element(By.CLASS_NAME, 'price').text
-        cost = cost.replace(',', '').replace('원', '').replace(' ', '').split('~')[0]
-
-
-        #예외처리
-        rtn_options = []
-        driver.find_element(By.CLASS_NAME, 'prd_opts_sel').click()
-        
-        all_options  = driver.find_elements(By.NAME, 'selectOption')
-        for option in all_options:
-            rtn_options.append(text_temp(option.find_elements(By.CLASS_NAME, 't_center')[1].text))
-        rtn.append([brand, style_code, cost, shop, url] + rtn_options)
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
+    _save_excel(error_file_name, error_urls, key_word, error=True)
     return rtn

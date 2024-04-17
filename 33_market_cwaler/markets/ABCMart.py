@@ -11,44 +11,50 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
-def ABCMart(file_name:str,sold_out_file_name:str, driver: webdriver.Chrome):
+def ABCMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
     key_word = 'abc'
     abc_urls = urls_classification(key_word, 'abcmart.a-rt.com')
 
     rtn = []
     sold_out = []
+    error_urls = []
     shop = 'ABC마트'
     for url in abc_urls:
-        driver.get(url)
-        _custom_sleep(2,5)
-        
-        temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
-        temp = temp_soup.find('p', class_='pictogram-text size-3 text-medium')
-        if temp:
-            sold_out.append(["품절", url])
-            urls_remove(key_word, url)
+        try :
+            driver.get(url)
+            _custom_sleep(2,5)
+            
+            temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
+            temp = temp_soup.find('p', class_='pictogram-text size-3 text-medium')
+            if temp:
+                sold_out.append(["품절", url])
+                # urls_remove(key_word, url)
+                continue
+            wait = WebDriverWait(driver, 10)
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price-cost')))
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))
+            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'prod-code-list')))
+            # 로딩을 위한 대기명령
+            _custom_sleep(3,4)
+            soup = BeautifulSoup(driver.page_source, 'html.parser')
+            brand = soup.find('a', class_='btn-brand').text
+            style_code = soup.find('ul', class_='prod-code-list')
+            style_code = style_code.find('li').text.replace('스타일코드 : ', '')
+            if brand == '나이키':
+                style_code += '-' + soup.find('span', {'data-product': 'color-code'}).text
+            cost = driver.find_element(By.CLASS_NAME, 'price-cost').text.replace(',', '')
+
+            options = []
+            option_list_element = driver.find_element(By.CLASS_NAME, 'size-list').find_elements(By.TAG_NAME, 'li')
+            for option in option_list_element:
+                if 'sold-out' not in option.find_element(By.TAG_NAME, 'button').get_attribute('class'):
+                    options.append(option.text)
+
+            rtn.append([brand, style_code, cost, shop, url] + options)
+        except:
+            error_urls.append(["오류", url])
             continue
-        wait = WebDriverWait(driver, 10)
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price-cost')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))
-        wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'prod-code-list')))
-        # 로딩을 위한 대기명령
-        _custom_sleep(3,4)
-        soup = BeautifulSoup(driver.page_source, 'html.parser')
-        brand = soup.find('a', class_='btn-brand').text
-        style_code = soup.find('ul', class_='prod-code-list')
-        style_code = style_code.find('li').text.replace('스타일코드 : ', '')
-        if brand == '나이키':
-            style_code += '-' + soup.find('span', {'data-product': 'color-code'}).text
-        cost = driver.find_element(By.CLASS_NAME, 'price-cost').text.replace(',', '')
-
-        options = []
-        option_list_element = driver.find_element(By.CLASS_NAME, 'size-list').find_elements(By.TAG_NAME, 'li')
-        for option in option_list_element:
-            if 'sold-out' not in option.find_element(By.TAG_NAME, 'button').get_attribute('class'):
-                options.append(option.text)
-
-        rtn.append([brand, style_code, cost, shop, url] + options)
     _save_excel(file_name, rtn, key_word)
     _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
+    _save_excel(error_file_name, error_urls, key_word, error=True)
     return rtn
