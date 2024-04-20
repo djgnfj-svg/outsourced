@@ -9,28 +9,34 @@ import openpyxl
 def _custom_sleep(min=1, max=2.5):
     time.sleep(random.uniform(min, max))
 
+def _get_delay(name):
+    with open('delay.json', 'r', encoding='utf-8') as f:
+        delay = json.load(f)[name]
+    return int(delay)
 def _get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]
     return token
 
-def _url_classification(tap_name:str, keyword:str) -> list:
+def _url_classification(url_file_name, tap_name:str, keyword:str) -> list:
     urls = []
     # 엑셀 파일에서 해당 탭 가져오기
-    wb = openpyxl.load_workbook('links.xlsx')
+    wb = openpyxl.load_workbook(url_file_name)
     ws = wb[tap_name]
-    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=1, max_col=1):
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=1):
         for cell in row:
-            urls.append(cell.value)
+            if cell.value is not None and keyword in cell.value:
+                urls.append(cell.value)
     wb.close()
     return urls
 
-def urls_classification(tap_name:str, keyword:str) -> list:
-    abc_urls = _url_classification(tap_name, keyword)
-    abc_urls = list(filter(None, abc_urls))
-    if len(abc_urls) == 0:
+def urls_classification(url_file_name:str, tap_name:str, keyword:str) -> list:
+    print(url_file_name)
+    urls = _url_classification(url_file_name, tap_name, keyword)
+    urls = list(filter(None, urls))
+    if len(urls) == 0:
         return []
-    return abc_urls
+    return urls
 
 import pandas as pd
 import numpy as np

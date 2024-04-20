@@ -3,7 +3,7 @@ import re
 
 from bs4 import BeautifulSoup
 from excel_utils import _save_excel
-from utils import _custom_sleep, _get_secrets, urls_classification, urls_remove
+from utils import _custom_sleep, _get_delay, _get_secrets, urls_classification, urls_remove
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -12,9 +12,9 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 
-def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+def sold_out_logic(sold_out_list:list, url:str, tap_name:str):
     sold_out_list.append(["품절", url])
-    # urls_remove(key_word, url)
+    # urls_remove(tap_name, url)
     _custom_sleep(2,5)
 
 def OkmallLogin(driver: webdriver.Chrome):
@@ -47,27 +47,30 @@ def text_temp(text:str):
     
     return text
 
-def OkmallMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
-    key_word = '오케이몰'
-    urls = urls_classification(key_word, 'https://www.okmall.com/products/')
+def OkmallMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
+    tap_name = '오케이몰'
+    urls = urls_classification(url_file_name, tap_name, 'https://www.okmall.com/products/')
     if urls != []:
         OkmallLogin(driver)
 
+    time_min = _get_delay('Okmall_min')
+    time_max = _get_delay('Okmall_max')
     rtn = []
-    sold_out = []
+    sold_out_urls = []
     error_urls = []
-    shop = key_word
+    shop = tap_name
     for url in urls:
         try :
             driver.get(url)
-            _custom_sleep(4,8)
+            _custom_sleep(time_min, time_max)
+
             
 
             #품절로직
             temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
             temp = temp_soup.find('img', {'src': 'https://okst.okmall.com/OKmall/PC/ProductView/bx_soldout_rb2.jpg'})
             if temp:
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
 
             #기다리는 로직
@@ -109,7 +112,7 @@ def OkmallMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver:
         except:
             error_urls.append(["오류", url])
             continue
-    _save_excel(file_name, rtn, key_word)
-    _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
-    _save_excel(error_file_name, error_urls, key_word, error=True)
+    _save_excel(out_file_name, rtn, tap_name)
+    _save_excel(out_file_name, sold_out_urls, tap_name, sold_out=True)
+    _save_excel(out_file_name, error_urls, tap_name, error=True)
     return rtn

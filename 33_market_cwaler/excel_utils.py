@@ -19,11 +19,12 @@ def _style_excel(ws):
     pass
 
 # 엑셀저장
-def _save_excel(file_name, result, tap_name:str, sold_out=False, error=False):
+def _save_excel(file_name:str, result:list, tap_name:str, sold_out=False, error=False):
     try:
         wb = openpyxl.load_workbook(file_name)
     except FileNotFoundError:
         wb = openpyxl.Workbook()
+
     if tap_name not in wb.sheetnames:
         ws = wb.create_sheet(tap_name)
     else:
@@ -43,6 +44,12 @@ def _save_excel(file_name, result, tap_name:str, sold_out=False, error=False):
         wb.remove(wb['Sheet'])
     _style_excel(ws)
     # 만약 Sheet라는 이름의 시트가 있다면
-    wb.save(file_name)
+    if sold_out:
+        file_name = "품절_" + file_name
+    elif error:
+        file_name = "에러_" + file_name
+    else:
+        file_name = "결과_" + file_name
+    wb.save('./결과모음/' + file_name)
     wb.close()
 

@@ -1,15 +1,15 @@
 from bs4 import BeautifulSoup
 from excel_utils import _save_excel
-from utils import _custom_sleep, urls_classification, urls_remove
+from utils import _custom_sleep, _get_delay, urls_classification, urls_remove
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import re
-def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+def sold_out_logic(sold_out_list:list, url:str, tap_name:str):
     sold_out_list.append(["품절", url])
-    # urls_remove(key_word, url)
+    # urls_remove(tap_name, url)
     _custom_sleep(2,5)
 
 def text_temp(text:str):
@@ -19,23 +19,26 @@ def text_temp(text:str):
     if '/' in text:
         text = text.split('/')[0]
     return text
-def SsgMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
-    key_word = 'SSG'
-    ssg_urls = urls_classification(key_word, 'https://www.ssg.com/')
 
+def SsgMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
+    tap_name = 'SSG'
+    ssg_urls = urls_classification(url_file_name, tap_name, 'https://www.ssg.com/')
+
+    time_min = _get_delay('SSG_min')
+    time_max = _get_delay('SSG_max')
     rtn = []
-    sold_out = []
+    sold_out_urls = []
     error_urls = []
-    shop = key_word
+    shop = tap_name
     for url in ssg_urls:
         try :
             driver.get(url)
-            _custom_sleep(2,5)
+            _custom_sleep(time_min, time_max)
             
             #풀절로직
             try:
                 driver.switch_to.alert.accept()
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
             except:
                 pass
@@ -43,11 +46,11 @@ def SsgMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: we
             temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
             temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_soldout')
             if temp:
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
             temp = temp_soup.find('a', class_='cdtl_disabled cdtl_btn_temp')
             if temp:
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
             #기다리는 로직
             wait = WebDriverWait(driver, 10)
@@ -89,7 +92,7 @@ def SsgMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: we
         except:
             error_urls.append(["오류", url])
             continue
-    _save_excel(file_name, rtn, key_word)
-    _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
-    _save_excel(error_file_name, error_urls, key_word, error=True)
+    _save_excel(out_file_name, rtn, tap_name)
+    _save_excel(out_file_name, sold_out_urls, tap_name, sold_out=True)
+    _save_excel(out_file_name, error_urls, tap_name, error=True)
     return rtn

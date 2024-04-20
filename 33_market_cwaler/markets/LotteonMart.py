@@ -1,44 +1,47 @@
 from bs4 import BeautifulSoup
 from excel_utils import _save_excel
-from utils import _custom_sleep, urls_classification, urls_remove
+from utils import _custom_sleep, _get_delay, urls_classification, urls_remove
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-def sold_out_logic(sold_out_list:list, url:str, key_word:str):
+def sold_out_logic(sold_out_list:list, url:str, tap_name:str):
     sold_out_list.append(["품절", url])
-    # urls_remove(key_word, url)
+    # urls_remove(tap_name, url)
     
 
-def LotteonMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver: webdriver.Chrome):
-    key_word = '롯데온'
-    ssg_urls = urls_classification(key_word, 'https://www.lotteon.com/')
+def LotteonMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
+    tap_name = '롯데온'
+    urls = urls_classification(url_file_name, tap_name, 'https://www.lotteon.com/')
 
+    time_min = _get_delay('Lotte_min')
+    time_max = _get_delay('Lotte_max')
     rtn = []
-    sold_out = []
+    sold_out_urls = []
     error_urls = []
-    shop = key_word
-    for url in ssg_urls:
+    shop = tap_name
+    for url in urls:
         try :
             driver.get(url)
-            _custom_sleep(2,4)
+            _custom_sleep(time_min, time_max)
+
             
             #풀절로직
             temp_soup = BeautifulSoup(driver.page_source, 'html.parser')
             temp = temp_soup.find('div', class_='buttonGroup col2 el')
             if temp:
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
             temp = temp_soup.find('h3', class_='titleError')
             if temp:
-                sold_out_logic(sold_out, url, key_word)
+                sold_out_logic(sold_out_urls, url, tap_name)
                 continue
             temp = temp_soup.find('div', class_='buttonGroup col2')
             if temp:
                 if '품절' in temp.text:
-                    sold_out_logic(sold_out, url, key_word)
+                    sold_out_logic(sold_out_urls, url, tap_name)
                     continue
             #기다리는 로직
             wait = WebDriverWait(driver, 10)
@@ -103,7 +106,7 @@ def LotteonMart(file_name:str,sold_out_file_name:str, error_file_name:str,driver
         except:
             error_urls.append(["오류", url])
             continue
-    _save_excel(file_name, rtn, key_word)
-    _save_excel(sold_out_file_name, sold_out, key_word, sold_out=True)
-    _save_excel(error_file_name, error_urls, key_word, error=True)
+    _save_excel(out_file_name, rtn, tap_name)
+    _save_excel(out_file_name, sold_out_urls, tap_name, sold_out=True)
+    _save_excel(out_file_name, error_urls, tap_name, error=True)
     return rtn
