@@ -36,7 +36,7 @@ def _save_excel(result, tap_name:str, filename:str):
     else:
         ws = wb[tap_name]
         
-    ws.append(['제목', '가격1', '가격2', '가격3', '가격4', '가격5'])
+    ws.append(['제목', '가격1', '가격2', '가격3', '가격4', '가격5', '링크'])
     for r in result:
         ws.append(r)
 
@@ -105,6 +105,10 @@ def main():
                 driver.switch_to.window(driver.window_handles[1])
                 soup = BeautifulSoup(driver.page_source, 'html.parser')
                 costs = []
+                if soup.find('div', class_='top_summary_title__ViyrM') is None:
+                    driver.close()
+                    driver.switch_to.window(driver.window_handles[0])
+                    continue
                 title = soup.find('div', class_='top_summary_title__ViyrM').find('h2').text
                 table = soup.find('table', class_='productByMall_list_seller__yNhgM productByMall_price_blue__wqrME')
                 if table is None:
@@ -112,11 +116,22 @@ def main():
                     driver.switch_to.window(driver.window_handles[0])
                     continue
                 cost_list = table.find_all('tr')
+                is_official = False
                 for c in cost_list[1:6]:
-                    if "공식" not in c.text:
+                    if "공식" in c.text:
+                        is_official = True
+                        break
+                    else:
                         cost = c.find('td', class_='productByMall_price__MjaUK').text
                         costs.append(temp_text(cost))
-                rtn.append([title]+costs)
+                if is_official:
+                    driver.close()
+                    driver.switch_to.window(driver.window_handles[0])
+                    _custom_sleep(2, 3)
+                    continue
+                while len(costs) < 5:
+                    costs.append(None)
+                rtn.append([title]+costs+[driver.current_url])
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
                 _custom_sleep(2, 3)
