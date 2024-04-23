@@ -14,6 +14,7 @@ from selenium.webdriver.support import expected_conditions as EC
 def ABCMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
     tap_name = 'abc'
     abc_urls = urls_classification(url_file_name, tap_name, 'abcmart.a-rt.com')
+    abc_urls += urls_classification(url_file_name, tap_name, 'grandstage.a-rt.com')
 
     time_min = _get_delay('ABC_min')
     time_max = _get_delay('ABC_max')
@@ -33,6 +34,12 @@ def ABCMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
                 sold_out_rtn.append(["품절", url])
                 # urls_remove(tap_name, url)
                 continue
+            temp = temp_soup.find('div', class_='btn-wrap col1')
+            if temp:
+                if "SOLD" in temp.text:
+                    sold_out_rtn.append(["품절", url])
+                    # urls_remove(tap_name, url)
+                    continue
             wait = WebDriverWait(driver, 10)
             wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'price-cost')))
             wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'btn-brand')))

@@ -83,16 +83,19 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.checkBox_All, 0, 0, 1, 1)
 
-        self.pushButton_2 = QPushButton(self.centralwidget)
-        self.pushButton_2.setObjectName(u"pushButton_2")
-        self.pushButton_2.setGeometry(QRect(560, 360, 131, 51))
+        self.Btn_linkfile = QPushButton(self.centralwidget)
+        self.Btn_linkfile.setObjectName(u"Btn_linkfile")
+        self.Btn_linkfile.setGeometry(QRect(560, 360, 131, 51))
         self.lineEdit = QLineEdit(self.centralwidget)
         self.lineEdit.setObjectName(u"lineEdit")
         self.lineEdit.setGeometry(QRect(490, 320, 291, 31))
         self.lineEdit.setReadOnly(True)
         self.Btn_Dilei = QPushButton(self.centralwidget)
         self.Btn_Dilei.setObjectName(u"Btn_Dilei")
-        self.Btn_Dilei.setGeometry(QRect(470, 40, 121, 61))
+        self.Btn_Dilei.setGeometry(QRect(500, 40, 121, 61))
+        self.Btn_comparison = QPushButton(self.centralwidget)
+        self.Btn_comparison.setObjectName(u"Btn_comparison")
+        self.Btn_comparison.setGeometry(QRect(650, 40, 121, 61))
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
@@ -120,7 +123,8 @@ class Ui_MainWindow(object):
         self.checkBox_Folder.setText(QCoreApplication.translate("MainWindow", u"\ud3f4\ub354", None))
         self.checkBox_SSG.setText(QCoreApplication.translate("MainWindow", u"SSG", None))
         self.checkBox_All.setText(QCoreApplication.translate("MainWindow", u"\uc804\uccb4", None))
-        self.pushButton_2.setText(QCoreApplication.translate("MainWindow", u"\ud30c\uc77c\uc120\ud0dd", None))
+        self.Btn_linkfile.setText(QCoreApplication.translate("MainWindow", u"\ud30c\uc77c\uc120\ud0dd", None))
         self.Btn_Dilei.setText(QCoreApplication.translate("MainWindow", u"\ub51c\ub808\uc774 \uc124\uc815", None))
+        self.Btn_comparison.setText(QCoreApplication.translate("MainWindow", u"\ud30c\uc77c\ube44\uad50", None))
     # retranslateUi
 

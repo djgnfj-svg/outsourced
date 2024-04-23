@@ -115,7 +115,7 @@
      </layout>
     </widget>
    </widget>
-   <widget class="QPushButton" name="pushButton_2">
+   <widget class="QPushButton" name="Btn_linkfile">
     <property name="geometry">
      <rect>
       <x>560</x>
@@ -144,7 +144,7 @@
    <widget class="QPushButton" name="Btn_Dilei">
     <property name="geometry">
      <rect>
-      <x>470</x>
+      <x>500</x>
       <y>40</y>
       <width>121</width>
       <height>61</height>
@@ -152,6 +152,19 @@
     </property>
     <property name="text">
      <string>딜레이 설정</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="Btn_comparison">
+    <property name="geometry">
+     <rect>
+      <x>650</x>
+      <y>40</y>
+      <width>121</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>파일비교</string>
     </property>
    </widget>
   </widget>

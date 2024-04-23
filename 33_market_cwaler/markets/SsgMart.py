@@ -54,13 +54,17 @@ def SsgMart(url_file_name:str, out_file_name:str, driver: webdriver.Chrome):
                 continue
             #기다리는 로직
             wait = WebDriverWait(driver, 10)
-            wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_info_link')))
+            # wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_info_link')))
             wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'ssg_price')))
             # wait.until(EC.presence_of_element_located((By.CLASS_NAME, 'cdtl_model_num')))
             _custom_sleep()
             # 스크래핑 로직
             soup = BeautifulSoup(driver.page_source, 'html.parser')
-            brand = soup.find('div', class_='cdtl_info_link').text
+            brand = soup.find('div', class_='cdtl_info_link')
+            if brand == None:
+                brand = "브랜드를 찾을 수 없습니다."
+            else:
+                brand = brand.text
             style_code = soup.find('p', class_='cdtl_model_num')
             if style_code == None:
                 style_code = soup.find('p', class_='cdtl_prd_num').text.replace('상품번호 : ', '')
