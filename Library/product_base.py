@@ -17,7 +17,7 @@ pyside6-uic ui.ui -o ui.py
 from PySide6.QtCore import QRunnable, QThreadPool, QObject, Signal
 from PySide6.QtWidgets import QApplication, QMainWindow
 
-# from ui import Ui_MainWindow
+from base_percent import Ui_MainWindow
 
 
 class WorkerSignals(QObject):
@@ -31,7 +31,7 @@ class SearchTask(QRunnable):
 
     def run(self):
         # debugpy.debug_this_thread()
-        result = self.main_window.perform_search()
+        result = [] # 검색 로직 삽입
         self.signals.finished.emit(result)
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -64,8 +64,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.show_log_labal.setText(text)
 
     def update_ui(self, result):
-        # start_search 함수에서 self.search_task.signals.finished.connect(self.update_ui) 로 연결
-        # 검색이 완료되면 실행되는 함수 return 값은 WorkerSignals로 자료형을 정해준다.
         if self.is_finished:
             self._set_labal(f"총 {len(self.result)}개의 주문 검색이 완료 되었습니다.", "blue")
             self.search_btn.setEnabled(False)
@@ -74,34 +72,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.loding_label.hide()
         return []
 
-    def _set_driver_init(self):
-        # self.driver = _driver_init()
-        pass
-
-    def _set_driver_login(self):
-        # self.driver = _driver_login(self.driver, self._set_labal)
-        pass
-
     def start_search(self):
-        self._set_labal("검색을 시작합니다.", "blue")
-        self.loding_label.show()
-        self.search_btn.setEnabled(False)
-        self.search_btn.setText("검색중")
-
+        self.result = []
         self.search_task = SearchTask(self)
         self.search_task.signals.finished.connect(self.update_ui)
         self.thread_pool.start(self.search_task)
-
-    def perform_search(self):
-        # 쓰레드 메인 로직
-        self._set_labal("크롬을 실행합니다. 로딩이 끝날때 까지 기다려 주세요.", "blue")
-        self._set_driver_init()       
-
-        self._set_labal("로그인을 시작합니다.", "blue")
-        self._set_driver_login()
-        self._set_labal("로그인을 완료하였습니다.", "blue")
-        
-        return []
 
 if __name__ == "__main__":
     app = QApplication()

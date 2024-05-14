@@ -1,36 +1,51 @@
-import cpuinfo
-import hashlib
+'''
+의뢰를 처음 받았을때 그 사이트를 빠르게 테스트하기 위한 라이브러리
 
-def get_cpu_id():
-    # Get CPU information
-    info = cpuinfo.get_cpu_info()
-    cpu_id = info.get('brand_raw', '')  # Using CPU brand as an example ID
-    return cpu_id
+테스트 해야할 부분
+1. 셀레니움 vs request인가
+2. request 쿠키를 사용해서 쉽게 진행할 수 있는가?
+3. 셀레니움을 할때 network를 통해서 쉽게 할 수 있는가?
+'''
 
-def create_license_file(cpu_id):
-    # Generate a hash value based on the CPU ID
-    license_key = hashlib.sha256(cpu_id.encode()).hexdigest()
-    with open('license.lic', 'w') as file:
-        file.write(license_key)
+def request_test(url, headers=None, cookies=None):
+    '''
+    request를 사용해서 테스트를 진행하는 함수
+    '''
+    import requests
+    response = requests.get(url, headers=headers, cookies=cookies)
+    return response.text, response.status_code
 
-def verify_license():
-    cpu_id = get_cpu_id()
-    expected_license_key = hashlib.sha256(cpu_id.encode()).hexdigest()
-    try:
-        with open('license.lic', 'r') as file:
-            actual_license_key = file.read()
-            return actual_license_key == expected_license_key
-    except FileNotFoundError:
-        return False
+def selenium_test(url, headers=None, cookies=None):
+    '''
+    셀레니움을 사용해서 테스트를 진행하는 함수
+    '''
+    from selenium import webdriver
+    options = webdriver.ChromeOptions()
+    driver = webdriver.Chrome(options=options)
+    driver.get(url)
+    return driver.page_source
 
-# Add the license creation and checking functionality in your main application entry
-def main():
-    if not verify_license():
-        print("라이센스 검증에 실패했습니다. 이 프로그램은 해당 컴퓨터에서만 실행이 허용됩니다.")
-        return
-    
-    # Your program's main logic starts here
-    print("앙")
 
 if __name__ == "__main__":
-    main()
+    url = 'https://www.naver.com'
+
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
+    }
+    cookies = {
+        'name': 'value'
+    }
+    request_text, request_status_code = request_test(url, headers=headers, cookies=cookies)
+
+    if request_text:
+        print(request_text)
+        print('테스트 성공')
+    print(f'테스트 결과 {request_status_code}')
+
+    # 셀레니움을 사용해서 테스트를 진행하는 함수
+    selenium_rtn = selenium_test(url, headers=headers, cookies=cookies)
+    if selenium_rtn:
+        print(selenium_rtn)
+        print('테스트 성공')
+
+
