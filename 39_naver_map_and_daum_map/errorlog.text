@@ -1,0 +1,23 @@
+Message: no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=124.0.6367.119)
+Stacktrace:
+	GetHandleVerifier [0x00007FF6EE841502+60802]
+	(No symbol) [0x00007FF6EE7BAC02]
+	(No symbol) [0x00007FF6EE677CE4]
+	(No symbol) [0x00007FF6EE64DFDF]
+	(No symbol) [0x00007FF6EE6F1E57]
+	(No symbol) [0x00007FF6EE7098D1]
+	(No symbol) [0x00007FF6EE6EA923]
+	(No symbol) [0x00007FF6EE6B8FEC]
+	(No symbol) [0x00007FF6EE6B9C21]
+	GetHandleVerifier [0x00007FF6EEB4411D+3217821]
+	GetHandleVerifier [0x00007FF6EEB860B7+3488055]
+	GetHandleVerifier [0x00007FF6EEB7F03F+3459263]
+	GetHandleVerifier [0x00007FF6EE8FB846+823494]
+	(No symbol) [0x00007FF6EE7C5F9F]
+	(No symbol) [0x00007FF6EE7C0EC4]
+	(No symbol) [0x00007FF6EE7C1052]
+	(No symbol) [0x00007FF6EE7B18A4]
+	BaseThreadInitThunk [0x00007FFA3B917344+20]
+	RtlUserThreadStart [0x00007FFA3D4C26B1+33]

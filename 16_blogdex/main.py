@@ -1,24 +1,15 @@
-#셀레니움  기본시작
 '''
-새폴더 만들기
-cd 새폴더
 python -m venv venv
 venv\Scripts\activate
-pip install openpyxl selenium pyinstaller pyside6 requests beautifulsoup4
+pip install openpyxl selenium pyinstaller beautifulsoup4
 '''
-
-# 셀레니움 기본 시작
-
-# 셀레니움 기본 드리이버 초기화
 import time
 import random
+import json
 from bs4 import BeautifulSoup
 import openpyxl
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
-import os
 
 
 def _driver_init():
@@ -41,7 +32,6 @@ def _driver_init():
 def _custom_sleep(min=2, max=4):
     time.sleep(random.uniform(min, max))
 
-import json
 def _get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]

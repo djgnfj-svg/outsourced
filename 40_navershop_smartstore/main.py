@@ -19,6 +19,7 @@ from io import BytesIO
 from bs4 import BeautifulSoup
 from PIL import Image as PILImage
 from openpyxl.drawing.image import Image as OpenpyxlImage
+from openpyxl.styles import Alignment
 
 # 커스텀 함수
 def _custom_sleep(min=1, max=2.5):
@@ -80,8 +81,8 @@ def _save_excel(result, file_name='result.xlsx', tap_name=None):
         img = download_image(img_link)
         new_result.append([img, *r[1:]])
     
-    df = pd.DataFrame(new_result, columns=['img', 'name', 'date', 'review', 'best'])
-    ws.append(['썸네일', '상품명', '등록일', '리뷰갯수', '베스트 + 신상'])
+    df = pd.DataFrame(new_result, columns=['img', 'name', 'link', 'date', 'review', 'best'])
+    ws.append(['썸네일', '상품명', '링크', '등록일', '리뷰갯수', '베스트 + 신상'])
 
     total_row = len(df)
     for index, row in df.iterrows():
@@ -111,13 +112,19 @@ def _save_excel(result, file_name='result.xlsx', tap_name=None):
         cell.alignment = cell.alignment.copy(horizontal='center', vertical='center', wrap_text=True)
     col_width, row_height = get_col_width_row_height(img.width, img.height)
     ws.column_dimensions['A'].width = col_width
-    ws.column_dimensions['B'].hidden
     ws.column_dimensions['B'].width = 30
     ws.column_dimensions['C'].width = 20
-    ws.column_dimensions['D'].width = 10
+    ws.column_dimensions['D'].width = 20
     ws.column_dimensions['E'].width = 15
+    ws.column_dimensions['F'].width = 15
     set_row_heights(ws, row_height)
     ws.row_dimensions[1].height = 15
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=3, max_col=3):
+        for cell in row:
+            cell.hyperlink = cell.value
+            cell.style = "Hyperlink"
+            cell.alignment = Alignment(horizontal='center', vertical='center')
+
     wb.save(f'{file_root + time.strftime("%Y%m%d_%H%M") + "_" + file_name}')
     for index in range(len(df)):
         try :
@@ -186,6 +193,7 @@ def _main_logic():
                 except:
                     continue
                 name = p.find('strong', class_='_26YxgX-Nu5').text
+                link = "https://smartstore.naver.com" + p.find('a')['href']
                 
                 date = thumb.split('.net/')[1].split('_')[0]
                 date = datetime.strptime(date, '%Y%m%d').strftime('%Y-%m-%d')
@@ -193,13 +201,14 @@ def _main_logic():
                 review = p.find('div', class_='_1GFEfXrfT_')
                 if review is not None:
                     review = review.text.split('리뷰')[1].replace(' ', '')
-
+                else :
+                    review = '0'
                 new = p.find('span', class_='_2Ngqhufxxc')
                 if new is not None:
                     new = ' + New'
                 else :
                     new = ''
-                rtn.append([thumb, name, date, review, f"{best}{new}"])
+                rtn.append([thumb, name, link, date, review, f"{best}{new}"])
         finished_url += smart_url
 
     return rtn
