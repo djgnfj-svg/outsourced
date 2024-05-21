@@ -2,6 +2,7 @@
 python -m venv venv
 venv\Scripts\activate
 pip install openpyxl selenium pyinstaller beautifulsoup4
+pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
 import time
 import random

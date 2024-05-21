@@ -70,13 +70,10 @@ def get_trand():
         return
     
 
-
-
     keywords = []
     if keyword_choice == 1:
         with open('keywords.txt', 'r', encoding='utf-8') as f:
             keywords = f.read().splitlines()[:keyword_count]
-        driver = _driver_init()
         _custom_sleep()
     elif keyword_choice == 2:
         driver = _driver_init()
@@ -100,8 +97,10 @@ def get_trand():
                 else :
                     point = point.text
                 keywords.append(point)
+        driver.close()
+        driver.quit()
 
-    return driver, keywords, article_count
+    return keywords, article_count
 
 # 엑셀저장
 def _save_excel(result, file_name='result.xlsx', tap_name=None):
@@ -130,10 +129,13 @@ def _souce(url):
     a = url.split('/')[-1].split('=')
     temp = "https://www.youtube.com/embed/" + a[-1]
     return f'<iframe width="560" height="315" src="{temp}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
+
 def _main_logic():
     rtn = []
-    driver, keywords, article_count = get_trand()
+    keywords, article_count = get_trand()
     # 메인 로직
+    driver = _driver_init()
+    main_keyword_count = 0
     for keyword in keywords:
         if str(keyword):
             keyword = str(keyword)
@@ -168,7 +170,7 @@ def _main_logic():
                 continue
             try:
                 # 시도: "H:M" 형식으로 변환
-                video_time_obj = datetime.strptime(video_time, "%H:%M")
+                video_time_obj = datetime.strptime(video_time, "%M:%S")
             except ValueError:
                 try:
                     # 시도: "H:M:S" 형식으로 변환
@@ -181,8 +183,8 @@ def _main_logic():
                         # 시도: "S" 형식으로 변환
                         video_time_obj = datetime.strptime(video_time, "%S")
 
-            min_time = datetime.strptime(_get_secrets('min_time'), "%H:%M")
-            max_time = datetime.strptime(_get_secrets('max_time'), "%H:%M")
+            min_time = datetime.strptime(_get_secrets('min_time'), "%M:%S")
+            max_time = datetime.strptime(_get_secrets('max_time'), "%M:%S")
             
             # 비교
             if video_time_obj < min_time or video_time_obj > max_time:
@@ -220,7 +222,19 @@ def _main_logic():
             driver.close()
             driver.switch_to.window(driver.window_handles[0])
             _custom_sleep(2,3)
-
+        #메모리 초기화
+        # 키워드를 10개이상 했다면 메모리 초기화
+        main_keyword_count += 1
+        if main_keyword_count >= 10:
+            driver.delete_all_cookies()
+            driver.execute_script('window.localStorage.clear();')
+            driver.execute_script('window.sessionStorage.clear();')
+            driver.close()
+            driver.quit()
+            _custom_sleep(10, 20)
+            driver = _driver_init()
+            main_keyword_count = 0
+#TODO : 메모리 확인해보셈
     driver.quit()
     return rtn
 

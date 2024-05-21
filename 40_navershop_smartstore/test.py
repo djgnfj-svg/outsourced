@@ -1,51 +1,137 @@
-import requests
-from bs4 import BeautifulSoup
+'''
+python -m venv venv
+venv\Scripts\activate
+pip install openpyxl selenium pyinstaller beautifulsoup4
+pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
+'''
+import time
+import random
 import json
-import re
+from bs4 import BeautifulSoup
+import openpyxl
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
+
 def _driver_init():
+    user_data = _get_secrets('Chrome')
+
     options = webdriver.ChromeOptions()
-    # 자기 크롬으로
-    # user_data = _get_secrets('Chrome')
-    # options.add_argument(f"user-data-dir={user_data}")
-    
-    options.add_argument("headless")
     options.add_experimental_option("excludeSwitches", ["enable-logging"])
     options.add_argument("disable-gpu")
-    options.add_experimental_option('useAutomationExtension', False)
+
+    # 유저 데이터 로드
+    options.add_argument(f"user-data-dir={user_data}")
 
     driver = webdriver.Chrome(options=options)
-
-    driver.implicitly_wait(8)
     driver.maximize_window()
+
+    driver.implicitly_wait(10)
     return driver
-# url = 'https://smartstore.naver.com/ddorongm/products/10268651564'
-# headers = {
-#     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
-# }
 
-# response = requests.get(url, headers=headers)
-# html = response.text
-# print(html)
+# 커스텀 함수
+def _custom_sleep(min=2, max=4):
+    time.sleep(random.uniform(min, max))
 
-driver = _driver_init()
-url = 'https://smartstore.naver.com/ddorongm/products/10268651564'
-driver.get(url)
-html = driver.page_source
-soup = BeautifulSoup(html, 'html.parser')
-script = soup.find('div', class_='_1eddO7u4UC')
-print(script)
+def _get_secrets(name):
+    with open('user.json', 'r', encoding='utf-8') as f:
+        token = json.load(f)[name]
+    return token
+
+# 엑셀스타일
+def _style_excel(ws):
+    # for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=2, max_col=3):
+    #     for cell in row:
+    #         cell.hyperlink = cell.value
+    #         cell.style = "Hyperlink"
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
+        for cell in row:
+            cell.border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin'), right=openpyxl.styles.Side(style='thin'), top=openpyxl.styles.Side(style='thin'), bottom=openpyxl.styles.Side(style='thin'))
+    # ws.auto_filter.ref = ws.dimensions
+    # ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
+    # ws.auto_filter.add_sort_condition("A2:A1000")
+
+# 엑셀저장
+def _save_excel(result):
+    wb = openpyxl.load_workbook('result.xlsx', read_only=False)
+    ws = wb.active
+    # 덮어쓰기 시에 기존 데이터 삭제
+    for i, r in enumerate(result, start=2):
+        for j, v in enumerate(r, start=3):
+            if ws.cell(i, j).value:
+                ws.cell(i, j).value = None
+            ws.cell(i, j, v)
+    _style_excel(ws)
+    wb.save('result.xlsx')
+    wb.close()
 
 
-# a = script.text
-# print(a)
-# json_data = json.loads(a)
+def main():
+    driver = _driver_init()
+    driver.get("https://blogdex.space/blog-index")
+    _custom_sleep()
+    # 엑셀 읽어오기
+    # 2번셀 
+    wb = openpyxl.load_workbook('result.xlsx')
+    ws = wb.active
+    # 2번셀만 읽어오기
+    urls = []
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=2, max_col=2):
+        for cell in row:
+            urls.append(cell.value)
+    wb.close()
 
-# for i in json_data['props']['pageProps']['initialState']['products']['list']:
-#     print(i['item']['productTitle'])
-#     print(i['item']['lowPrice'])
-#     print(i['item']['imageUrl'])
-#     # print(i['item']['productUrl'])
-#     print('---------------------------------')
+    rtn = []
+    for url in urls:
+        if not url:
+            continue
+        if url is None:
+            continue
+        input_area = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div/div/input')
+        input_area.clear()
+        _custom_sleep(0.5,1.5)
+        input_area.send_keys(url)
+        _custom_sleep(0.5,1.5)
+        input_area.send_keys(u'\ue007')
+        _custom_sleep(4.5,5.5)
+
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        title_error = soup.find('p', {'class': 'text-center font-semibold'})
+        if title_error:
+            rtn.append(["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", 'None'])
+            continue
+        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[2]/span[2]').text
+
+        if '시간' in last_updated or '분' in last_updated:
+            pass
+        elif '일' in last_updated and int(last_updated.split('일')[0]) > 7:
+            driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[1]/button').click()
+            _custom_sleep(5,6)
+        elif '개월' in last_updated or '년' in last_updated:
+            driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[1]/button').click()
+            _custom_sleep(5,6)
+
+        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[2]/span[2]').text
+        blogname = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[1]/div/div/p').text
+        created = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[2]/div/div/p').text
+        total_visits = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[3]/div/div/p').text
+        total_posts = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[1]/div/div/p').text
+        total_subscribers = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[5]/div[1]/div/div/p').text
+        
+        blog_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[2]/div').find_element(By.TAG_NAME, 'text').text
+        topic_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[1]/div/div/p').text
+        total_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[2]/div/div/p').text
+        highest_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[3]/div/div/p').text
+        blog_topic = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[3]/div/div/p').text
+        optimization_figure = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[7]/div/div[1]/p').text
+
+        rtn.append([blogname, created, total_visits, total_posts, total_subscribers, blog_index, topic_index, total_index, highest_index, blog_topic, optimization_figure, last_updated])
+    _save_excel(rtn)
+    driver.quit()
+
+if __name__ == "__main__":
+    main()
+
+
+# 실행파일 만들기
+# pyinstaller --onefile --noconsole main.py
