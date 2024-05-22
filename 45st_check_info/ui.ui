@@ -71,7 +71,7 @@
       <x>50</x>
       <y>100</y>
       <width>421</width>
-      <height>541</height>
+      <height>571</height>
      </rect>
     </property>
     <property name="font">
@@ -145,7 +145,7 @@
      <bool>false</bool>
     </property>
     <property name="rowCount">
-     <number>17</number>
+     <number>15</number>
     </property>
     <attribute name="horizontalHeaderVisible">
      <bool>true</bool>
@@ -168,8 +168,14 @@
     <attribute name="verticalHeaderCascadingSectionResizes">
      <bool>true</bool>
     </attribute>
+    <attribute name="verticalHeaderDefaultSectionSize">
+     <number>36</number>
+    </attribute>
     <attribute name="verticalHeaderHighlightSections">
      <bool>true</bool>
+    </attribute>
+    <attribute name="verticalHeaderMinimumSectionSize">
+     <number>25</number>
     </attribute>
     <attribute name="verticalHeaderShowSortIndicator" stdset="0">
      <bool>true</bool>
@@ -177,8 +183,6 @@
     <attribute name="verticalHeaderStretchLastSection">
      <bool>true</bool>
     </attribute>
-    <row/>
-    <row/>
     <row/>
     <row/>
     <row/>
@@ -251,50 +255,40 @@
     </item>
     <item row="7" column="0">
      <property name="text">
-      <string>87</string>
+      <string>88</string>
      </property>
     </item>
     <item row="8" column="0">
      <property name="text">
-      <string>88</string>
+      <string>89</string>
      </property>
     </item>
     <item row="9" column="0">
      <property name="text">
-      <string>89</string>
+      <string>90</string>
      </property>
     </item>
     <item row="10" column="0">
      <property name="text">
-      <string>90</string>
+      <string>91</string>
      </property>
     </item>
     <item row="11" column="0">
      <property name="text">
-      <string>91</string>
+      <string>92</string>
      </property>
     </item>
     <item row="12" column="0">
      <property name="text">
-      <string>92</string>
+      <string>93</string>
      </property>
     </item>
     <item row="13" column="0">
      <property name="text">
-      <string>93</string>
-     </property>
-    </item>
-    <item row="14" column="0">
-     <property name="text">
       <string>94</string>
      </property>
     </item>
-    <item row="15" column="0">
-     <property name="text">
-      <string>95</string>
-     </property>
-    </item>
-    <item row="16" column="0">
+    <item row="14" column="0">
      <property name="text">
       <string>96</string>
      </property>

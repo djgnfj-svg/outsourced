@@ -53,8 +53,8 @@ class Ui_MainWindow(object):
         self.port_table.setHorizontalHeaderItem(2, __qtablewidgetitem2)
         __qtablewidgetitem3 = QTableWidgetItem()
         self.port_table.setHorizontalHeaderItem(3, __qtablewidgetitem3)
-        if (self.port_table.rowCount() < 17):
-            self.port_table.setRowCount(17)
+        if (self.port_table.rowCount() < 15):
+            self.port_table.setRowCount(15)
         __qtablewidgetitem4 = QTableWidgetItem()
         self.port_table.setItem(0, 0, __qtablewidgetitem4)
         __qtablewidgetitem5 = QTableWidgetItem()
@@ -85,13 +85,9 @@ class Ui_MainWindow(object):
         self.port_table.setItem(13, 0, __qtablewidgetitem17)
         __qtablewidgetitem18 = QTableWidgetItem()
         self.port_table.setItem(14, 0, __qtablewidgetitem18)
-        __qtablewidgetitem19 = QTableWidgetItem()
-        self.port_table.setItem(15, 0, __qtablewidgetitem19)
-        __qtablewidgetitem20 = QTableWidgetItem()
-        self.port_table.setItem(16, 0, __qtablewidgetitem20)
         self.port_table.setObjectName(u"port_table")
         self.port_table.setEnabled(True)
-        self.port_table.setGeometry(QRect(50, 100, 421, 541))
+        self.port_table.setGeometry(QRect(50, 100, 421, 571))
         font1 = QFont()
         font1.setBold(True)
         font1.setItalic(False)
@@ -119,7 +115,7 @@ class Ui_MainWindow(object):
         self.port_table.setSortingEnabled(True)
         self.port_table.setWordWrap(False)
         self.port_table.setCornerButtonEnabled(False)
-        self.port_table.setRowCount(17)
+        self.port_table.setRowCount(15)
         self.port_table.horizontalHeader().setVisible(True)
         self.port_table.horizontalHeader().setCascadingSectionResizes(True)
         self.port_table.horizontalHeader().setMinimumSectionSize(40)
@@ -127,6 +123,8 @@ class Ui_MainWindow(object):
         self.port_table.horizontalHeader().setStretchLastSection(True)
         self.port_table.verticalHeader().setVisible(False)
         self.port_table.verticalHeader().setCascadingSectionResizes(True)
+        self.port_table.verticalHeader().setMinimumSectionSize(25)
+        self.port_table.verticalHeader().setDefaultSectionSize(36)
         self.port_table.verticalHeader().setHighlightSections(True)
         self.port_table.verticalHeader().setProperty("showSortIndicator", True)
         self.port_table.verticalHeader().setStretchLastSection(True)
@@ -167,25 +165,21 @@ class Ui_MainWindow(object):
         ___qtablewidgetitem10 = self.port_table.item(6, 0)
         ___qtablewidgetitem10.setText(QCoreApplication.translate("MainWindow", u"86", None));
         ___qtablewidgetitem11 = self.port_table.item(7, 0)
-        ___qtablewidgetitem11.setText(QCoreApplication.translate("MainWindow", u"87", None));
+        ___qtablewidgetitem11.setText(QCoreApplication.translate("MainWindow", u"88", None));
         ___qtablewidgetitem12 = self.port_table.item(8, 0)
-        ___qtablewidgetitem12.setText(QCoreApplication.translate("MainWindow", u"88", None));
+        ___qtablewidgetitem12.setText(QCoreApplication.translate("MainWindow", u"89", None));
         ___qtablewidgetitem13 = self.port_table.item(9, 0)
-        ___qtablewidgetitem13.setText(QCoreApplication.translate("MainWindow", u"89", None));
+        ___qtablewidgetitem13.setText(QCoreApplication.translate("MainWindow", u"90", None));
         ___qtablewidgetitem14 = self.port_table.item(10, 0)
-        ___qtablewidgetitem14.setText(QCoreApplication.translate("MainWindow", u"90", None));
+        ___qtablewidgetitem14.setText(QCoreApplication.translate("MainWindow", u"91", None));
         ___qtablewidgetitem15 = self.port_table.item(11, 0)
-        ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"91", None));
+        ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"92", None));
         ___qtablewidgetitem16 = self.port_table.item(12, 0)
-        ___qtablewidgetitem16.setText(QCoreApplication.translate("MainWindow", u"92", None));
+        ___qtablewidgetitem16.setText(QCoreApplication.translate("MainWindow", u"93", None));
         ___qtablewidgetitem17 = self.port_table.item(13, 0)
-        ___qtablewidgetitem17.setText(QCoreApplication.translate("MainWindow", u"93", None));
+        ___qtablewidgetitem17.setText(QCoreApplication.translate("MainWindow", u"94", None));
         ___qtablewidgetitem18 = self.port_table.item(14, 0)
-        ___qtablewidgetitem18.setText(QCoreApplication.translate("MainWindow", u"94", None));
-        ___qtablewidgetitem19 = self.port_table.item(15, 0)
-        ___qtablewidgetitem19.setText(QCoreApplication.translate("MainWindow", u"95", None));
-        ___qtablewidgetitem20 = self.port_table.item(16, 0)
-        ___qtablewidgetitem20.setText(QCoreApplication.translate("MainWindow", u"96", None));
+        ___qtablewidgetitem18.setText(QCoreApplication.translate("MainWindow", u"96", None));
         self.port_table.setSortingEnabled(__sortingEnabled)
 
     # retranslateUi
