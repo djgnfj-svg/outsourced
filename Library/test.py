@@ -30,7 +30,7 @@ def selenium_test(url, headers=None, cookies=None):
 
 
 if __name__ == "__main__":
-    url = 'https://search.shopping.naver.com/search/all?query=포도'
+    url = 'https://map.naver.com/p/search/%EC%9E%A5%EC%95%88%EB%8F%99%20%EC%A4%91%EA%B5%AD%EC%A7%91'
 
     # headers = {
     #     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
@@ -44,18 +44,18 @@ if __name__ == "__main__":
     }
     request_text, request_status_code = request_test(url, headers=headers, cookies=cookies)
 
-    soup = BeautifulSoup(request_text, 'html.parser')
-    a= soup.find_all('div', {'class': 'adProduct_info_area__dTSZf'})
-    for i in a:
-        if "광고" in i.text:
-            print(f"광고 :{i.find('div', {'class': 'adProduct_title__amInq'}).text}")
+    # soup = BeautifulSoup(request_text, 'html.parser')
+    # a= soup.find_all('div', {'class': 'adProduct_info_area__dTSZf'})
+    # for i in a:
+    #     if "광고" in i.text:
+    #         print(f"광고 :{i.find('div', {'class': 'adProduct_title__amInq'}).text}")
 
 
     
-    # if request_text:
-    #     print(request_text)
-    #     print('테스트 성공')
-    # print(f'테스트 결과 {request_status_code}')
+    if request_text:
+        print(request_text)
+        print('테스트 성공')
+    print(f'테스트 결과 {request_status_code}')
 
     # 셀레니움을 사용해서 테스트를 진행하는 함수
     # selenium_rtn = selenium_test(url, headers=headers, cookies=cookies)

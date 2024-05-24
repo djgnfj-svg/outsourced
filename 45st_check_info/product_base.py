@@ -18,9 +18,8 @@ class SearchTask(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
-        # debugpy.debug_this_thread()
         result = [] # 검색 로직 삽입
-        result = _main_logic(self.main_window.input.text())
+        result = _main_logic(self.main_window.label_change, self.main_window.input.text())
         self.signals.finished.emit(result)
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -41,6 +40,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if self.input.text().count(".") >= 2:
             self.start_btn.setEnabled(True)
 
+    def label_change(self, text):
+        self.ouput_label.setText(text)
+
     def update_ui(self, result):
         print(result)
         self.result = result
@@ -48,6 +50,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.start_btn.setText("검색")
         self.port_table.setEnabled(True)
         self.input.setEnabled(True)
+        self.ouput_label.setText("검색 완료")
 
         self.port_table.setRowCount(len(result))
         for i, row in enumerate(result):

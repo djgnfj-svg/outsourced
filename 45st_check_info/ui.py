@@ -87,7 +87,7 @@ class Ui_MainWindow(object):
         self.port_table.setItem(14, 0, __qtablewidgetitem18)
         self.port_table.setObjectName(u"port_table")
         self.port_table.setEnabled(True)
-        self.port_table.setGeometry(QRect(50, 100, 421, 571))
+        self.port_table.setGeometry(QRect(50, 130, 421, 541))
         font1 = QFont()
         font1.setBold(True)
         font1.setItalic(False)
@@ -124,10 +124,13 @@ class Ui_MainWindow(object):
         self.port_table.verticalHeader().setVisible(False)
         self.port_table.verticalHeader().setCascadingSectionResizes(True)
         self.port_table.verticalHeader().setMinimumSectionSize(25)
-        self.port_table.verticalHeader().setDefaultSectionSize(36)
+        self.port_table.verticalHeader().setDefaultSectionSize(34)
         self.port_table.verticalHeader().setHighlightSections(True)
         self.port_table.verticalHeader().setProperty("showSortIndicator", True)
         self.port_table.verticalHeader().setStretchLastSection(True)
+        self.ouput_label = QLabel(self.centralwidget)
+        self.ouput_label.setObjectName(u"ouput_label")
+        self.ouput_label.setGeometry(QRect(70, 90, 391, 31))
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
@@ -182,5 +185,6 @@ class Ui_MainWindow(object):
         ___qtablewidgetitem18.setText(QCoreApplication.translate("MainWindow", u"96", None));
         self.port_table.setSortingEnabled(__sortingEnabled)
 
+        self.ouput_label.setText("")
     # retranslateUi
 

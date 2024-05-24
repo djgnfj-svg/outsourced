@@ -161,6 +161,8 @@ def _main_logic():
         html = response.text
         soup = BeautifulSoup(html, 'html.parser')
         temp = soup.find('script', id='__NEXT_DATA__')
+        if temp is None:
+            continue
         data = json.loads(temp.string)
         smart_url = []
         for i in data['props']['pageProps']['initialState']['products']['list']:
