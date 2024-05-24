@@ -14,5 +14,7 @@
     "Musinsa_min": 4,
     "Musinsa_max": 5,
     "Okmall_min": 3,
-    "Okmall_max": 5
+    "Okmall_max": 5,
+    "Nike_min": 2,
+    "Nike_max": 5
 }

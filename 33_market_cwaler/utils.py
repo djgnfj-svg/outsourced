@@ -22,7 +22,10 @@ def _url_classification(url_file_name, tap_name:str, keyword:str) -> list:
     urls = []
     # 엑셀 파일에서 해당 탭 가져오기
     wb = openpyxl.load_workbook(url_file_name)
-    ws = wb[tap_name]
+    try :
+        ws = wb[tap_name]
+    except:
+        return []
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=1):
         for cell in row:
             if cell.value is not None and keyword in cell.value:
@@ -31,7 +34,6 @@ def _url_classification(url_file_name, tap_name:str, keyword:str) -> list:
     return urls
 
 def urls_classification(url_file_name:str, tap_name:str, keyword:str) -> list:
-    print(url_file_name)
     urls = _url_classification(url_file_name, tap_name, keyword)
     urls = list(filter(None, urls))
     if len(urls) == 0:

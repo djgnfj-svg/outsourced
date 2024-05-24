@@ -49,6 +49,13 @@
       </rect>
      </property>
      <layout class="QGridLayout" name="gridLayout">
+      <item row="1" column="1">
+       <widget class="QCheckBox" name="checkBox_Musinsa">
+        <property name="text">
+         <string>무신사</string>
+        </property>
+       </widget>
+      </item>
       <item row="3" column="0">
        <widget class="QCheckBox" name="checkBox_Kasina">
         <property name="text">
@@ -63,17 +70,17 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="1">
-       <widget class="QCheckBox" name="checkBox_Musinsa">
-        <property name="text">
-         <string>무신사</string>
-        </property>
-       </widget>
-      </item>
       <item row="2" column="1">
        <widget class="QCheckBox" name="checkBox_Okmall">
         <property name="text">
          <string>오케이몰</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QCheckBox" name="checkBox_Folder">
+        <property name="text">
+         <string>폴더</string>
         </property>
        </widget>
       </item>
@@ -91,13 +98,6 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0">
-       <widget class="QCheckBox" name="checkBox_Folder">
-        <property name="text">
-         <string>폴더</string>
-        </property>
-       </widget>
-      </item>
       <item row="4" column="1">
        <widget class="QCheckBox" name="checkBox_SSG">
         <property name="text">
@@ -109,6 +109,13 @@
        <widget class="QCheckBox" name="checkBox_All">
         <property name="text">
          <string>전체</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="2">
+       <widget class="QCheckBox" name="checkBox_Nike">
+        <property name="text">
+         <string>나이키</string>
         </property>
        </widget>
       </item>

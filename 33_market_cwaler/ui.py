@@ -38,6 +38,11 @@ class Ui_MainWindow(object):
         self.gridLayout = QGridLayout(self.gridLayoutWidget)
         self.gridLayout.setObjectName(u"gridLayout")
         self.gridLayout.setContentsMargins(0, 0, 0, 0)
+        self.checkBox_Musinsa = QCheckBox(self.gridLayoutWidget)
+        self.checkBox_Musinsa.setObjectName(u"checkBox_Musinsa")
+
+        self.gridLayout.addWidget(self.checkBox_Musinsa, 1, 1, 1, 1)
+
         self.checkBox_Kasina = QCheckBox(self.gridLayoutWidget)
         self.checkBox_Kasina.setObjectName(u"checkBox_Kasina")
 
@@ -48,15 +53,15 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.checkBox_Lotte, 4, 0, 1, 1)
 
-        self.checkBox_Musinsa = QCheckBox(self.gridLayoutWidget)
-        self.checkBox_Musinsa.setObjectName(u"checkBox_Musinsa")
-
-        self.gridLayout.addWidget(self.checkBox_Musinsa, 1, 1, 1, 1)
-
         self.checkBox_Okmall = QCheckBox(self.gridLayoutWidget)
         self.checkBox_Okmall.setObjectName(u"checkBox_Okmall")
 
         self.gridLayout.addWidget(self.checkBox_Okmall, 2, 1, 1, 1)
+
+        self.checkBox_Folder = QCheckBox(self.gridLayoutWidget)
+        self.checkBox_Folder.setObjectName(u"checkBox_Folder")
+
+        self.gridLayout.addWidget(self.checkBox_Folder, 2, 0, 1, 1)
 
         self.checkBox_Onderfark = QCheckBox(self.gridLayoutWidget)
         self.checkBox_Onderfark.setObjectName(u"checkBox_Onderfark")
@@ -68,11 +73,6 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.checkBox_ABC, 1, 0, 1, 1)
 
-        self.checkBox_Folder = QCheckBox(self.gridLayoutWidget)
-        self.checkBox_Folder.setObjectName(u"checkBox_Folder")
-
-        self.gridLayout.addWidget(self.checkBox_Folder, 2, 0, 1, 1)
-
         self.checkBox_SSG = QCheckBox(self.gridLayoutWidget)
         self.checkBox_SSG.setObjectName(u"checkBox_SSG")
 
@@ -82,6 +82,11 @@ class Ui_MainWindow(object):
         self.checkBox_All.setObjectName(u"checkBox_All")
 
         self.gridLayout.addWidget(self.checkBox_All, 0, 0, 1, 1)
+
+        self.checkBox_Nike = QCheckBox(self.gridLayoutWidget)
+        self.checkBox_Nike.setObjectName(u"checkBox_Nike")
+
+        self.gridLayout.addWidget(self.checkBox_Nike, 1, 2, 1, 1)
 
         self.Btn_linkfile = QPushButton(self.centralwidget)
         self.Btn_linkfile.setObjectName(u"Btn_linkfile")
@@ -114,15 +119,16 @@ class Ui_MainWindow(object):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
         self.Btn_Start.setText(QCoreApplication.translate("MainWindow", u"\uc2dc\uc791", None))
         self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"GroupBox", None))
+        self.checkBox_Musinsa.setText(QCoreApplication.translate("MainWindow", u"\ubb34\uc2e0\uc0ac", None))
         self.checkBox_Kasina.setText(QCoreApplication.translate("MainWindow", u"\uce74\uc2dc\ub098", None))
         self.checkBox_Lotte.setText(QCoreApplication.translate("MainWindow", u"\ub86f\ub370\uc628", None))
-        self.checkBox_Musinsa.setText(QCoreApplication.translate("MainWindow", u"\ubb34\uc2e0\uc0ac", None))
         self.checkBox_Okmall.setText(QCoreApplication.translate("MainWindow", u"\uc624\ucf00\uc774\ubab0", None))
+        self.checkBox_Folder.setText(QCoreApplication.translate("MainWindow", u"\ud3f4\ub354", None))
         self.checkBox_Onderfark.setText(QCoreApplication.translate("MainWindow", u"\uc628 \ub354 \ud30c\ud06c", None))
         self.checkBox_ABC.setText(QCoreApplication.translate("MainWindow", u"ABC\ub9c8\ud2b8", None))
-        self.checkBox_Folder.setText(QCoreApplication.translate("MainWindow", u"\ud3f4\ub354", None))
         self.checkBox_SSG.setText(QCoreApplication.translate("MainWindow", u"SSG", None))
         self.checkBox_All.setText(QCoreApplication.translate("MainWindow", u"\uc804\uccb4", None))
+        self.checkBox_Nike.setText(QCoreApplication.translate("MainWindow", u"\ub098\uc774\ud0a4", None))
         self.Btn_linkfile.setText(QCoreApplication.translate("MainWindow", u"\ud30c\uc77c\uc120\ud0dd", None))
         self.Btn_Dilei.setText(QCoreApplication.translate("MainWindow", u"\ub51c\ub808\uc774 \uc124\uc815", None))
         self.Btn_comparison.setText(QCoreApplication.translate("MainWindow", u"\ud30c\uc77c\ube44\uad50", None))

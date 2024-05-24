@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>859</width>
-    <height>561</height>
+    <width>914</width>
+    <height>571</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -45,7 +45,7 @@
   <widget class="QSpinBox" name="ABC_max_spin">
    <property name="geometry">
     <rect>
-     <x>240</x>
+     <x>210</x>
      <y>80</y>
      <width>101</width>
      <height>41</height>
@@ -55,7 +55,7 @@
   <widget class="QLabel" name="label_2">
    <property name="geometry">
     <rect>
-     <x>190</x>
+     <x>180</x>
      <y>80</y>
      <width>41</width>
      <height>31</height>
@@ -74,7 +74,7 @@
   <widget class="QSpinBox" name="Folder_max_spin">
    <property name="geometry">
     <rect>
-     <x>240</x>
+     <x>210</x>
      <y>180</y>
      <width>101</width>
      <height>41</height>
@@ -84,7 +84,7 @@
   <widget class="QLabel" name="label_3">
    <property name="geometry">
     <rect>
-     <x>190</x>
+     <x>180</x>
      <y>180</y>
      <width>41</width>
      <height>31</height>
@@ -132,7 +132,7 @@
   <widget class="QSpinBox" name="Kasina_max_spin">
    <property name="geometry">
     <rect>
-     <x>240</x>
+     <x>210</x>
      <y>280</y>
      <width>101</width>
      <height>41</height>
@@ -142,7 +142,7 @@
   <widget class="QLabel" name="label_5">
    <property name="geometry">
     <rect>
-     <x>190</x>
+     <x>180</x>
      <y>280</y>
      <width>41</width>
      <height>31</height>
@@ -190,7 +190,7 @@
   <widget class="QSpinBox" name="OnTheSpot_max_spin">
    <property name="geometry">
     <rect>
-     <x>240</x>
+     <x>210</x>
      <y>380</y>
      <width>101</width>
      <height>41</height>
@@ -200,7 +200,7 @@
   <widget class="QLabel" name="label_7">
    <property name="geometry">
     <rect>
-     <x>190</x>
+     <x>180</x>
      <y>380</y>
      <width>41</width>
      <height>31</height>
@@ -248,8 +248,8 @@
   <widget class="QSpinBox" name="SSG_max_spin">
    <property name="geometry">
     <rect>
-     <x>570</x>
-     <y>80</y>
+     <x>510</x>
+     <y>81</y>
      <width>101</width>
      <height>41</height>
     </rect>
@@ -258,8 +258,8 @@
   <widget class="QLabel" name="label_9">
    <property name="geometry">
     <rect>
-     <x>520</x>
-     <y>80</y>
+     <x>480</x>
+     <y>81</y>
      <width>41</width>
      <height>31</height>
     </rect>
@@ -277,7 +277,7 @@
   <widget class="QLabel" name="label_10">
    <property name="geometry">
     <rect>
-     <x>350</x>
+     <x>320</x>
      <y>41</y>
      <width>121</width>
      <height>31</height>
@@ -296,7 +296,7 @@
   <widget class="QSpinBox" name="SSG_min_spin">
    <property name="geometry">
     <rect>
-     <x>390</x>
+     <x>370</x>
      <y>80</y>
      <width>101</width>
      <height>41</height>
@@ -306,8 +306,8 @@
   <widget class="QLabel" name="label_11">
    <property name="geometry">
     <rect>
-     <x>530</x>
-     <y>179</y>
+     <x>480</x>
+     <y>180</y>
      <width>41</width>
      <height>31</height>
     </rect>
@@ -325,8 +325,8 @@
   <widget class="QSpinBox" name="Lotte_max_spin">
    <property name="geometry">
     <rect>
-     <x>580</x>
-     <y>179</y>
+     <x>510</x>
+     <y>180</y>
      <width>101</width>
      <height>41</height>
     </rect>
@@ -335,7 +335,7 @@
   <widget class="QSpinBox" name="Lotte_min_spin">
    <property name="geometry">
     <rect>
-     <x>400</x>
+     <x>370</x>
      <y>179</y>
      <width>101</width>
      <height>41</height>
@@ -345,7 +345,7 @@
   <widget class="QLabel" name="label_12">
    <property name="geometry">
     <rect>
-     <x>360</x>
+     <x>330</x>
      <y>140</y>
      <width>121</width>
      <height>31</height>
@@ -364,8 +364,8 @@
   <widget class="QLabel" name="label_13">
    <property name="geometry">
     <rect>
-     <x>530</x>
-     <y>279</y>
+     <x>480</x>
+     <y>280</y>
      <width>41</width>
      <height>31</height>
     </rect>
@@ -383,8 +383,8 @@
   <widget class="QSpinBox" name="Musinsa_max_spin">
    <property name="geometry">
     <rect>
-     <x>580</x>
-     <y>279</y>
+     <x>510</x>
+     <y>280</y>
      <width>101</width>
      <height>41</height>
     </rect>
@@ -393,7 +393,7 @@
   <widget class="QSpinBox" name="Musinsa_min_spin">
    <property name="geometry">
     <rect>
-     <x>400</x>
+     <x>370</x>
      <y>279</y>
      <width>101</width>
      <height>41</height>
@@ -403,7 +403,7 @@
   <widget class="QLabel" name="label_14">
    <property name="geometry">
     <rect>
-     <x>360</x>
+     <x>330</x>
      <y>240</y>
      <width>121</width>
      <height>31</height>
@@ -422,8 +422,8 @@
   <widget class="QLabel" name="label_15">
    <property name="geometry">
     <rect>
-     <x>530</x>
-     <y>379</y>
+     <x>480</x>
+     <y>380</y>
      <width>41</width>
      <height>31</height>
     </rect>
@@ -441,8 +441,8 @@
   <widget class="QSpinBox" name="Okmall_max_spin">
    <property name="geometry">
     <rect>
-     <x>580</x>
-     <y>379</y>
+     <x>510</x>
+     <y>380</y>
      <width>101</width>
      <height>41</height>
     </rect>
@@ -451,7 +451,7 @@
   <widget class="QSpinBox" name="Okmall_min_spin">
    <property name="geometry">
     <rect>
-     <x>400</x>
+     <x>370</x>
      <y>379</y>
      <width>101</width>
      <height>41</height>
@@ -461,7 +461,7 @@
   <widget class="QLabel" name="label_16">
    <property name="geometry">
     <rect>
-     <x>360</x>
+     <x>330</x>
      <y>340</y>
      <width>121</width>
      <height>31</height>
@@ -480,14 +480,72 @@
   <widget class="QPushButton" name="Btn_Apply">
    <property name="geometry">
     <rect>
-     <x>330</x>
-     <y>470</y>
+     <x>420</x>
+     <y>490</y>
      <width>121</width>
      <height>61</height>
     </rect>
    </property>
    <property name="text">
     <string>적용</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_17">
+   <property name="geometry">
+    <rect>
+     <x>630</x>
+     <y>40</y>
+     <width>121</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>굴림</family>
+     <pointsize>16</pointsize>
+    </font>
+   </property>
+   <property name="text">
+    <string>Nike</string>
+   </property>
+  </widget>
+  <widget class="QSpinBox" name="Nike_max_spin">
+   <property name="geometry">
+    <rect>
+     <x>790</x>
+     <y>80</y>
+     <width>101</width>
+     <height>41</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QSpinBox" name="Nike_min_spin">
+   <property name="geometry">
+    <rect>
+     <x>650</x>
+     <y>79</y>
+     <width>101</width>
+     <height>41</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_18">
+   <property name="geometry">
+    <rect>
+     <x>760</x>
+     <y>80</y>
+     <width>41</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>굴림</family>
+     <pointsize>16</pointsize>
+    </font>
+   </property>
+   <property name="text">
+    <string>~</string>
    </property>
   </widget>
  </widget>

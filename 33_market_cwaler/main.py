@@ -16,7 +16,8 @@ from markets.SsgMart import SsgMart
 from markets.LotteonMart import LotteonMart
 from markets.MusinsaMart import MusinsaMart
 from markets.OkmallMart import OkmallMart
-# from debugpy import debug_this_thread
+from markets.Nike import Nike
+from debugpy import debug_this_thread
 
 from ui import Ui_MainWindow
 from form import Ui_Form
@@ -40,6 +41,9 @@ def all_start(url_file_name, out_file_name, driver):
     LotteonMart(url_file_name, out_file_name, driver)
     MusinsaMart(url_file_name, out_file_name, driver)
     OkmallMart(url_file_name, out_file_name, driver)
+
+    #3차
+    Nike(url_file_name, out_file_name, driver)
 
 class WorkerSignals(QObject):
     finished = Signal(list)
@@ -101,7 +105,9 @@ class DelayDialog(QDialog, Ui_Form):
             'Musinsa_min': self.Musinsa_min_spin.value(),
             'Musinsa_max': self.Musinsa_max_spin.value(),
             'Okmall_min': self.Okmall_min_spin.value(),
-            'Okmall_max': self.Okmall_max_spin.value()
+            'Okmall_max': self.Okmall_max_spin.value(),
+            'Nike_min': self.Nike_min_spin.value(),
+            'Nike_max': self.Nike_max_spin.value()
         }
         with open('delay.json', 'w', encoding='utf-8') as f:
             json.dump(delay, f, ensure_ascii=False, indent=4)
@@ -139,8 +145,6 @@ class FileDialog(QDialog, Ui_FileForm):
     def compare_file(self):
         red_fill = PatternFill(start_color="FF8888", end_color="FF8888", fill_type="solid")
         blue_fill = PatternFill(start_color="8888FF", end_color="8888FF", fill_type="solid")
-
-
 
         # 새로운 워크북 생성
         wb_result = openpyxl.Workbook()
@@ -256,6 +260,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 MusinsaMart(url_file_name, out_file_name, driver)
             if self.checkBox_Okmall.isChecked():
                 OkmallMart(url_file_name, out_file_name, driver)
+            if self.checkBox_Nike.isChecked():
+                Nike(url_file_name, out_file_name, driver)
         driver.quit()
         return ['완료']
 
@@ -268,6 +274,7 @@ if __name__ == "__main__":
 
 # 실행파일 만들기
 # pyinstaller --onefile --noconsole main.py
+# pyinstaller --onefile main.py
 # pyside6-uic ui.ui -o ui.py
 # pyside6-uic form.ui -o form.py
 # pyside6-uic fileform.ui -o fileform.py
