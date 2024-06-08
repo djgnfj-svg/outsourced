@@ -72,10 +72,10 @@ def main():
                         input_date = datetime(input_year, input_month, input_day)
                         month_difference = abs((current_date - input_date).days)
                     except:
-                        month_difference = 31
+                        month_difference = 62
                     # 월 차이 확인 (대략적으로 한 달을 30일로 계산)
                     user_name = review.find('span', class_='P9EZi')
-                    if month_difference > 30:
+                    if month_difference > 60:
                         wb = openpyxl.load_workbook('temp.xlsx')
                         ws = wb.active
                         for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=1, max_col=4):
@@ -106,8 +106,7 @@ def main():
         driver.find_elements(By.CLASS_NAME, 'RNGRq')[1].click()
         _custom_sleep(2,3)
         
-        # 더보기 4번 클릭
-        for _ in range(8):
+        for _ in range(60):
             try:
                 driver.find_element(By.CLASS_NAME, "TeItc").click()
                 _custom_sleep(3,4)
@@ -137,10 +136,10 @@ def main():
                 input_date = datetime(input_year, input_month, input_day)
                 month_difference = abs((current_date - input_date).days)
             except:
-                month_difference = 31
+                month_difference = 62
             # 월 차이 확인 (대략적으로 한 달을 30일로 계산)
             user_name = review.find('span', class_='P9EZi')
-            if month_difference > 30:
+            if month_difference > 60:
                 wb = openpyxl.load_workbook('temp.xlsx')
                 ws = wb.active
                 for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=1, max_col=4):
@@ -168,4 +167,4 @@ if __name__ == "__main__":
 
 
 # 실행파일 만들기
-# pyinstaller --onefile main.py
+# pyinstaller --onefile  main.py

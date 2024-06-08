@@ -260,8 +260,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 MusinsaMart(url_file_name, out_file_name, driver)
             if self.checkBox_Okmall.isChecked():
                 OkmallMart(url_file_name, out_file_name, driver)
-            if self.checkBox_Nike.isChecked():
-                Nike(url_file_name, out_file_name, driver)
+            # if self.checkBox_Nike.isChecked():
+            #     Nike(url_file_name, out_file_name, driver)
         driver.quit()
         return ['완료']
 

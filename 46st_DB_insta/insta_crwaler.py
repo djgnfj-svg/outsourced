@@ -3,9 +3,11 @@ import mysql.connector
 import requests
 from bs4 import BeautifulSoup
 import random
+import csv
 
 def _custom_sleep(min=1, max=2.5):
     time.sleep(random.uniform(min, max))
+
 # 데이터베이스 연결 정보
 db_config = {
     'host': '3.39.14.171',
@@ -13,14 +15,20 @@ db_config = {
     'password': 'hair_designer_#@#_2024',
     'database': 'hair'
 }
+
 headers = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
-    'Accept-Encoding': 'gzip, deflate, br',
-    'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': 'https://www.instagram.com/',
-    'Connection': 'keep-alive'
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3',
+    'Accept-Language' : 'ko-KR,ko;',
+    'Access-Control-Allow-Credentials' : 'true'
+
 }
+
+def write_data_to_file(data, filename="instagram_data.csv"):
+    with open(filename, mode='w', newline='', encoding='utf-8') as file:
+        writer = csv.writer(file)
+        writer.writerow(['UID', 'Instagram ID', 'Posts'])
+        writer.writerows(data)
+    print(f"Data written to {filename}")
 
 try:
     # 데이터베이스에 연결
@@ -38,21 +46,22 @@ try:
         rtn = []
         count = 1
         for row in rows:
-            print(f"\r{count} / {len(rows)}완료")
+            print(f"\r{count} / {len(rows)} 완료", end="")
             print(row[1])
             count += 1
             if row[1] == "": continue
             if "insta" in row[1]: continue
             url = f"https://www.instagram.com/{row[1]}/"
-            _custom_sleep(40, 50)
+            _custom_sleep(40, 55)
             response = requests.get(url, headers=headers)
-            soup = BeautifulSoup(response.text, 'html.parser')
+            soup = BeautifulSoup(response.text, 'html.parser')                
             meta_tags = soup.find_all('meta')
             for meta in meta_tags:
                 if 'property' in meta.attrs and meta.attrs['property'] == 'og:description':
                     description = meta.attrs['content']
                     # "40 Posts" 부분만 추출
-                    posts_info = description.split('Following, ')[1].split('Posts')[0].strip()
+                    posts_info = description.split('게시물 ')[1].split('개')[0].strip()
+                    print(posts_info + "개")
                     rtn.append((row[0], row[1], posts_info))
                     break
         

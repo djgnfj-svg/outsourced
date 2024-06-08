@@ -103,9 +103,9 @@ def main():
                 _custom_sleep()
                 continue
 
-            title = driver.find_element(By.CLASS_NAME, 'Fc1rA').text
+            title = driver.find_element(By.CLASS_NAME, 'GHAhO').text
             # 만약 이전에 눌렀던것과 같은것이 있다면 새로고침이후 페이지 이동
-            if len(rtn) > 1 and rtn[-1][3] == driver.find_element(By.CLASS_NAME, 'Fc1rA').text:
+            if len(rtn) > 1 and rtn[-1][3] == driver.find_element(By.CLASS_NAME, 'GHAhO').text:
                 driver.refresh()
                 _custom_sleep(4,5)
                 for _ in range(page_count):
