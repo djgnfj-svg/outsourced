@@ -21,4 +21,4 @@ if __name__ == "__main__":
     # UI가 없을때
 
 # 실행파일 만들기
-# pyinstaller --onefile --noconsole main.py
+# pyinstaller --onefile main.py

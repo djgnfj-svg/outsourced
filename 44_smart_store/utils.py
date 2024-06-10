@@ -17,7 +17,11 @@ def message_box(title, text):
     os.system(f'msg * "{title}" "{text}"')
 
 def clean_text(text):
-    return re.sub(r'[\\\/\?\*\[\]]+', '', text)
+    # 파일 이름에 사용할 수 없는 문자 제거
+    text = re.sub(r'[\\\/\?\*\[\]\:\<\>\|"]+', '', text)
+    # 이모지 및 기타 유니코드 문자 제거
+    text = re.sub(r'[^\w\s]', '', text)
+    return text
 
 
 def get_text(soup, class_name):

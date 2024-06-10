@@ -95,7 +95,7 @@ def search(driver, keyword):
     driver.find_element(By.NAME, 'all_search').send_keys(u'\ue007')
     _custom_sleep(4, 5)
 
-def _save_images(image_urls, folder_path, is_thumbnail=False):
+def _save_images(image_urls, folder_path, is_thumbnail=False, detail_folder_name='None'):
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)
 
@@ -108,7 +108,7 @@ def _save_images(image_urls, folder_path, is_thumbnail=False):
         for idx, url in enumerate(image_urls):
             _custom_sleep()
             image_data = requests.get(url).content
-            with open(os.path.join(folder_path, f'{idx + 1}.jpg'), 'wb') as handler:
+            with open(os.path.join(folder_path, f'{detail_folder_name}_{idx + 1}.jpg'), 'wb') as handler:
                 handler.write(image_data)
 
 def main(keyword):
@@ -185,11 +185,11 @@ def main(keyword):
                 rtn.append([brand, name, thumb, detail, price, size, color])
 
                 count += 1
-                product_folder_path = os.path.join(folder_name, clean_text(str(count)+"번 상품"))
+                product_folder_path = os.path.join(folder_name, name + clean_text(str(count)+"번 상품"))
                 detail_folder_path = os.path.join(product_folder_path, '상세페이지 이미지 전체')
 
                 _save_images([thumb], product_folder_path, is_thumbnail=True)
-                _save_images(detail, detail_folder_path)
+                _save_images(detail, detail_folder_path, detail_folder_name=name)
 
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
