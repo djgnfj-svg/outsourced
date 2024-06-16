@@ -26,8 +26,8 @@ def _set_total_months_difference(date_string):
     return total_months_difference
 
 def _set_date(driver:webdriver.Chrome, total_months_difference:int, date, log_func):
-    driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[2]/button').click()
-    driver.find_element(By.XPATH, '//*[@id="calendarInput"]').click()
+    driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[4]/div[2]/button').click()
+    driver.find_element(By.CLASS_NAME, 'dayin.calendar').click()
     
     # 월단위 이동
     for _ in range(total_months_difference):
@@ -40,7 +40,7 @@ def _set_date(driver:webdriver.Chrome, total_months_difference:int, date, log_fu
     element.click()
     custom_sleep()
 
-    driver.find_element(By.XPATH, '//*[@id="container"]/section[1]/article[2]/div[5]/div[3]/div/div[2]/div[2]/button').click()
+    driver.find_element(By.CLASS_NAME, 'btn_blue.small.fast_move_btn').click()
     custom_sleep()
 
 def _is_content(driver:webdriver.Chrome, log_func):

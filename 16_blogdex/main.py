@@ -1,24 +1,16 @@
-#셀레니움  기본시작
 '''
-새폴더 만들기
-cd 새폴더
 python -m venv venv
 venv\Scripts\activate
-pip install openpyxl selenium pyinstaller pyside6 requests beautifulsoup4
+pip install openpyxl selenium pyinstaller beautifulsoup4
+pip install https://github.com/pyinstaller/pyinstaller/archive/develop.tar.gz
 '''
-
-# 셀레니움 기본 시작
-
-# 셀레니움 기본 드리이버 초기화
 import time
 import random
+import json
 from bs4 import BeautifulSoup
 import openpyxl
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
-import os
 
 
 def _driver_init():
@@ -41,7 +33,6 @@ def _driver_init():
 def _custom_sleep(min=2, max=4):
     time.sleep(random.uniform(min, max))
 
-import json
 def _get_secrets(name):
     with open('user.json', 'r', encoding='utf-8') as f:
         token = json.load(f)[name]
@@ -96,7 +87,7 @@ def main():
             continue
         if url is None:
             continue
-        input_area = driver.find_element(By.XPATH, "/html/body/div[1]/main/div/div/div/input")
+        input_area = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div/div/input')
         input_area.clear()
         _custom_sleep(0.5,1.5)
         input_area.send_keys(url)
@@ -109,31 +100,30 @@ def main():
         if title_error:
             rtn.append(["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", 'None'])
             continue
-
-        last_updated = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div/span[2]').text
+        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[2]/span[2]').text
 
         if '시간' in last_updated or '분' in last_updated:
             pass
         elif '일' in last_updated and int(last_updated.split('일')[0]) > 7:
-            driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/button').click()
+            driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[1]/button').click()
             _custom_sleep(5,6)
         elif '개월' in last_updated or '년' in last_updated:
-            driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/button').click()
+            driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[1]/button').click()
             _custom_sleep(5,6)
 
-        last_updated = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div/span[2]').text
-        blogname = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[1]/div/div/p').text
-        created = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[2]/div/div/p').text
-        total_visits = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[3]/div/div/p').text
-        total_posts = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[1]/div/div/p').text
-        total_subscribers = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[5]/div[1]/div/div/p').text
+        last_updated = driver.find_element(By.XPATH, '//*[@id="__next"]/div[1]/main/div/div[2]/div[1]/div[1]/div/div/div[2]/span[2]').text
+        blogname = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[1]/div/div/p').text
+        created = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[2]/div/div/p').text
+        total_visits = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[1]/div[3]/div/div/p').text
+        total_posts = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[1]/div/div/p').text
+        total_subscribers = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[5]/div[1]/div/div/p').text
         
-        blog_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[2]/div').find_element(By.TAG_NAME, 'text').text
-        topic_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[1]/div/div/p').text
-        total_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[2]/div/div/p').text
-        highest_index = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[3]/div/div/p').text
-        blog_topic = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[3]/div/div/p').text
-        optimization_figure = driver.find_element(By.XPATH, '/html/body/div[1]/main/div/div[2]/div[1]/div[2]/div[7]/div/div[1]/p').text
+        blog_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[2]/div').find_element(By.TAG_NAME, 'text').text
+        topic_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[1]/div/div/p').text
+        total_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[2]/div/div/p').text
+        highest_index = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[1]/div[3]/div[3]/div/div/p').text
+        blog_topic = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[3]/div[3]/div/div/p').text
+        optimization_figure = driver.find_element(By.XPATH, '/html/body/div/div[1]/main/div/div[2]/div[1]/div[2]/div[7]/div/div[1]/p').text
 
         rtn.append([blogname, created, total_visits, total_posts, total_subscribers, blog_index, topic_index, total_index, highest_index, blog_topic, optimization_figure, last_updated])
     _save_excel(rtn)
