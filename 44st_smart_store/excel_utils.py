@@ -49,11 +49,11 @@ def _save_excel(result, file_root='./',file_name='result', tap_name='결과', da
         ws = wb[tap_name]
 
     ws.append(['상품명', '별점', '등록일', '옵션', '평가', '평가내용'])
-    for r in result:
-        ws.append(r)
-    
-    _style_excel(ws)
+    try : 
+        for r in result:
+            ws.append(r)
+    except Exception as e:
+        print("여기2?")
+        print(e)
     wb.save(f'{file_root + file_name}')
     wb.close()
-
-    message_box("알림", "엑셀 저장이 완료 되었습니다.")

@@ -17,7 +17,9 @@ def message_box(title, text):
     os.system(f'msg * "{title}" "{text}"')
 
 def clean_text(text):
-    return re.sub(r'[\\\/\?\*\[\]]+', '', text)
+    pattern = r'[^\w\s가-힣]'
+    cleaned_text = re.sub(pattern, '', text)
+    return cleaned_text
 
 
 def get_text(soup, class_name):
