@@ -12,9 +12,10 @@ def _custom_sleep(min=1, max=2.5):
     time.sleep(random.uniform(min, max))
 
 
-def naver_map_picture(keywords, codes, driver: webdriver.Chrome):
+def naver_map_picture(keywords, codes):
     results = []
     for keyword, code in zip(keywords, codes):
+        driver = _init_driver()
         driver.get(f'https://map.naver.com/p/search/{keyword}')
         _custom_sleep(4, 5)
         try:
@@ -39,23 +40,30 @@ def naver_map_picture(keywords, codes, driver: webdriver.Chrome):
             _custom_sleep(2, 3)
 
             img_list = []
-            break_point = 0
+            temp_list_len = 0
             while True:
+                break_flag = False
                 driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
                 img_area = driver.find_element(By.CLASS_NAME, 'place_section_content')
-                _custom_sleep(2, 3)
+                _custom_sleep(4, 7)
                 a = img_area.find_elements(By.TAG_NAME, 'img')
-                if len(a) == break_point:
-                    break
-                break_point = len(a)
+
                 for i in a:
-                    img_list.append(i.get_attribute('src'))
+                    if i.get_attribute('src') not in img_list:
+                        img_list.append(i.get_attribute('src'))
+                        
+                if len(img_list) == temp_list_len:
+                    break_flag = True
+                temp_list_len = len(img_list)
+
+                if break_flag:
+                    break
 
             # 이미지 저장
             os.makedirs(code, exist_ok=True)
             for idx, img_url in enumerate(img_list, start=1):
                 img_data = requests.get(img_url).content
-                _custom_sleep(1, 2)
+                _custom_sleep(1, 3)
                 with open(os.path.join(code, f'{idx}.jpg'), 'wb') as handler:
                     handler.write(img_data)
 
@@ -66,11 +74,18 @@ def naver_map_picture(keywords, codes, driver: webdriver.Chrome):
                 'img_list': img_list
             }
             results.append(result)
+            driver.close()
+            _custom_sleep(2, 4)
+            driver.quit()
+            _custom_sleep(2, 4)
         except Exception as e:
             result = {'error': str(e), 'code': code}
             results.append(result)
+            driver.close()
+            _custom_sleep(2, 4)
+            driver.quit()
+            _custom_sleep(2, 4)
 
-    driver.quit()
 
     # 파일 저장
     workbook = openpyxl.Workbook()
@@ -112,18 +127,26 @@ def openxl_code():
 
     return keys, codes
 
-if __name__ == "__main__":
-    keys, code = openxl_code()
+def _init_driver():
     options = webdriver.ChromeOptions()
     # 에러제거 옵션
     options.add_argument('--ignore-certificate-errors')
     options.add_argument('--ignore-ssl-errors')
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-dev-shm-usage')
+    # options.add_argument('headless')
     
-    options.add_argument('headless')
     driver = webdriver.Chrome(options=options)
-    results = naver_map_picture(keys, code, driver)
+    _custom_sleep(1, 2)
+    return driver
 
+if __name__ == "__main__":
+    try :
+        keys, code = openxl_code()    
+        # options.add_argument('headless')
+        results = naver_map_picture(keys, code)
+    except Exception as e:
+        with open('error.txt', 'w') as handler:
+            handler.write(str(e))
 
 #pyinstaller --onefile logic.py

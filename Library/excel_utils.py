@@ -15,7 +15,7 @@ def _style_excel(ws):
     ws.auto_filter.add_filter_column(0, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
     ws.auto_filter.add_sort_condition("A2:A1000")
 
-def _save_excel(result, file_root='./',file_name='result', tap_name=None, date=True):
+def _save_excel(result, file_root='./',file_name='result', tap_name='결과', date=True):
     if date:
         file_name = time.strftime("%Y%m%d") + "_" + file_name
     if ".xlsx" not in file_name:

@@ -1,5 +1,3 @@
-
-
 import json
 import os
 import time
@@ -17,7 +15,7 @@ from markets.LotteonMart import LotteonMart
 from markets.MusinsaMart import MusinsaMart
 from markets.OkmallMart import OkmallMart
 from markets.Nike import Nike
-from debugpy import debug_this_thread
+# from debugpy import debug_this_thread
 
 from ui import Ui_MainWindow
 from form import Ui_Form
