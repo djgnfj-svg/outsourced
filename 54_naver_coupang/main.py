@@ -172,6 +172,9 @@ def naver_logic(driver: webdriver.Chrome, keyword:str, sort_options, max_pages:i
                 except:
                     continue
 
+                if '과일' not in i['item']['category3Name']:
+                    continue
+
                 if 'smartstore' in i['item']['mallPcUrl'] and i['item']['mallPcUrl'] not in smart_url:
                     if i['item']['productTitle'] is None:
                         titles.append('없음')
