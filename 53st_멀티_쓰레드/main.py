@@ -18,12 +18,13 @@ if __name__ == "__main__":
                 html = await response.text()
                 # 해당 내용을 출력
                 temp = json.loads(html)
-                for i in range(20):
-                    print(temp['data']['notices'][i]['title'])
+                # for i in range(20):
+                #     print(temp['data']['notices'][i]['title'])
 
     # TODO : 추후 사용하실때 무한 루프로 변경
     # while True:
-    for i in range(10):
+    for i in range(3):
+       
         start_time = time.time()
         asyncio.run(main())
         end_time = time.time()
