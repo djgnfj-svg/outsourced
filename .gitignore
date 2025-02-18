@@ -11,6 +11,12 @@ __pycache__/
 */*.zip
 */*.spec
 */*.xlsx
+*.xlsx
+# input.xlsx 파일은 예외로 허용
+!input.xlsx
+
+*/.vscode/
+
 
 */test_bot/
 
