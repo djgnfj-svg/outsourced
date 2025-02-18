@@ -1,31 +1,70 @@
-from bs4 import BeautifulSoup
+import time
+import hmac
+import hashlib
+import base64
 import requests
-import openpyxl
+import json
 
-from utils import _custom_sleep
-def get_keywords_ids():
-    wb = openpyxl.load_workbook('input.xlsx')
-    ws = wb['Sheet1']
-    keywords = []
-    ids = []
+# -------------------------------------------------
+# 1) 인증 정보 설정
+# -------------------------------------------------
 
-    for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=1, max_col=2, values_only=True):
-        if row[0] is not None:
-            keywords.append(row[0])
-        if row[1] is not None:
-            ids.append(row[1])
-    wb.close()
-    return keywords, ids
-keywords, ids = get_keywords_ids()
-for keyword in keywords:
+# API_KEY = '<YOUR_API_KEY>'
+# SECRET_KEY = '<YOUR_SECRET_KEY>'
+# CUSTOMER_ID = '<YOUR_CUSTOMER_ID>'
+
+BASE_URL = "https://api.naver.com"
+PATH = "/keywordstool"
+METHOD = "GET"
+
+def make_signature(timestamp, method, uri, secret_key):
+    message = f"{timestamp}.{method}.{uri}"
+    signature = hmac.new(secret_key.encode('utf-8'),
+                         message.encode('utf-8'),
+                         hashlib.sha256).digest()
+    return base64.b64encode(signature).decode('utf-8')
+
+def get_search_volumes_by_get(keywords, show_detail=1):
+    # 타임스탬프 생성
+    timestamp = str(int(time.time() * 1000))
+    
+    # 시그니처 생성
+    signature = make_signature(timestamp, METHOD, PATH, SECRET_KEY)
+    
+    # 인증 헤더
     headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
-        'Referer': 'http://www.surffing.net/',
-        'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7,ja;q=0.6,uz;q=0.5,zh-CN;q=0.4,zh;q=0.3'
-        }
-    url = f'http://www.surffing.net/keywordSearch?keyword={keyword}'
-    response = requests.get(url, headers=headers)
-    _custom_sleep(3, 5)
-    soup = BeautifulSoup(response.text, 'html.parser')
-    a = soup.find_all('td')[1].text.strip()
-    print(a)
+        "X-Timestamp": timestamp,
+        "X-API-KEY": API_KEY,
+        "X-Customer": CUSTOMER_ID,
+        "X-Signature": signature
+    }
+    
+    # Query 파라미터
+    params = {
+        "hintKeywords": ",".join(keywords),
+        "showDetail": show_detail
+        # 필요에 따라 siteId, biztpId, event, month 등 추가
+    }
+    
+    # GET 요청
+    url = BASE_URL + PATH
+    response = requests.get(url, headers=headers, params=params)
+
+    if response.status_code == 200:
+        return response.json()
+    else:
+        print("Error Code:", response.status_code)
+        print("Error Body:", response.text)
+        return None
+
+# 테스트 실행
+if __name__ == "__main__":
+    keywords_to_check = ["파이썬", "자바"]
+    response_json = get_search_volumes_by_get(keywords_to_check, show_detail=1)
+    if response_json:
+        # 응답 예: {"keywordList":[{"relKeyword":"파이썬", ...}, ...]}
+        for item in response_json.get("keywordList", []):
+            kw = item.get("relKeyword")
+            pc = item.get("monthlyPcQcCnt")
+            mobile = item.get("monthlyMobileQcCnt")
+            print(f"키워드: {kw}, PC:{pc}, Mobile:{mobile}")

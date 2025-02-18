@@ -16,6 +16,7 @@ from openpyxl.styles import Border, Side
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
+from test import get_search_volumes_by_get  # test.py의 함수를 import 합니다.
 
 
 def _style_excel(ws, is_new = False):
@@ -139,6 +140,19 @@ def extract_numbers(text):
 
 def main():
     keywords, ids = get_keywords_ids()
+    
+    # test.py의 API를 통해 모든 키워드에 대한 검색량 정보를 한번에 조회합니다.
+    search_info = get_search_volumes_by_get(keywords, show_detail=1)
+    search_volume_dict = {}
+    if search_info:
+        for item in search_info.get("keywordList", []):
+            kw = item.get("relKeyword")
+            pc = int(item.get("monthlyPcQcCnt") or 0)
+            mobile = int(item.get("monthlyMobileQcCnt") or 0)
+            search_volume_dict[kw] = pc + mobile
+    else:
+        print("API 요청 실패, 검색량은 0으로 설정합니다.")
+    
     driver = _driver_init()
     headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
@@ -154,6 +168,10 @@ def main():
         search_volume_pc = int(extract_numbers(soup.find_all('td')[1].text.strip()))
         search_volume_mobile = int(extract_numbers(soup.find_all('td')[2].text.strip()))
         search_volume = search_volume_pc + search_volume_mobile
+        
+        # surffing.net에서 데이터를 가져오던 부분 대신, API 응답 데이터를 이용합니다.
+        search_volume = search_volume_dict.get(keyword, 0)
+        
         driver.get(f'https://search.naver.com/search.naver?where=nexearch&sm=top_sly.hst&fbm=0&acr=1&ie=utf8&query={keyword}')
         _custom_sleep(2, 4)
         temp_area1 = driver.find_elements(By.CLASS_NAME, 'sc_new._slog_visible')
